@@ -58,10 +58,21 @@ function addThumb(file) {
     const div = document.createElement('div');
     div.className = 'preview-thumb';
     div.dataset.name = file.name;
-    div.innerHTML = `
-      <img src="${e.target.result}" alt="${file.name}" title="${file.name}">
-      <button class="rm" title="Remove">✕</button>`;
-    div.querySelector('.rm').addEventListener('click', () => {
+
+    const img = document.createElement('img');
+    img.src   = e.target.result;
+    img.alt   = file.name;
+    img.title = file.name;
+
+    const rmBtn = document.createElement('button');
+    rmBtn.className   = 'rm';
+    rmBtn.title       = 'Remove';
+    rmBtn.textContent = '✕';
+
+    div.appendChild(img);
+    div.appendChild(rmBtn);
+
+    rmBtn.addEventListener('click', () => {
       uploadedFiles = uploadedFiles.filter(f => !(f.name === file.name && f.size === file.size));
       div.remove();
       processBtn.disabled = uploadedFiles.length === 0;

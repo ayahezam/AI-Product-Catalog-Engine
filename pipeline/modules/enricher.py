@@ -6,6 +6,7 @@ Two responsibilities:
 All outputs are marked as ai_generated.
 """
 import json
+import logging
 import os
 import re
 
@@ -14,6 +15,8 @@ from google.genai import types
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+
+logger = logging.getLogger(__name__)
 
 # Per-field prompt templates used by suggest_field()
 _SUGGEST_PROMPTS: dict[str, str] = {
@@ -102,9 +105,9 @@ def enrich_fields(product_data: dict) -> dict:
             "marketing": enrichment.get("marketing", ""),
             "ai_generated": True,
         }
-    except Exception:  # noqa: BLE001
-        # Enrichment is optional — silently leave description blank
-        pass
+    except Exception as exc:  # noqa: BLE001
+        # Enrichment is optional — log but don't raise
+        logger.warning("AI enrichment failed: %s", exc)
 
     return product_data
 

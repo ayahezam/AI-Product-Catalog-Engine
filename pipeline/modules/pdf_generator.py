@@ -4,7 +4,7 @@ Produces a professional Technical Data Sheet (TDS) PDF from the
 final product_data dict using ReportLab.
 """
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -157,7 +157,7 @@ def _build_story(data: dict, styles) -> list:
     story.append(Spacer(1, 2 * mm))
     story.append(
         Paragraph(
-            f"Generated on {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')} "
+            f"Generated on {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} "
             "by AI Product Data Sheet Generator",
             styles["footer"],
         )

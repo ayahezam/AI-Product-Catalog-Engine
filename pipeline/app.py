@@ -12,6 +12,7 @@ POST /export/pdf        — download the TDS as a PDF
 """
 import io
 import json
+import logging
 import os
 
 from dotenv import load_dotenv
@@ -31,13 +32,17 @@ from modules.text_cleaner import clean_text  # noqa: E402
 from modules.validator import validate_and_score  # noqa: E402
 
 try:
-    from PIL import Image
+    from PIL import Image, UnidentifiedImageError
     _PIL_AVAILABLE = True
 except ImportError:
     _PIL_AVAILABLE = False
+    UnidentifiedImageError = Exception  # type: ignore[assignment,misc]
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO)
 
 _ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 
@@ -58,7 +63,9 @@ def _validate_image(image_bytes: bytes) -> tuple[bool, str]:
         if w < 200 or h < 200:
             return False, f"Image too small ({w}×{h} px). Minimum is 200×200."
         return True, "OK"
-    except Exception as exc:  # noqa: BLE001
+    except UnidentifiedImageError:
+        return False, "Cannot identify image format."
+    except OSError as exc:
         return False, f"Cannot read image: {exc}"
 
 
@@ -102,8 +109,9 @@ def process():
         try:
             text = extract_text(image_bytes, filename=f.filename)
             ocr_segments.append(text)
-        except Exception as exc:  # noqa: BLE001
-            warnings.append(f"{f.filename}: OCR failed — {exc}")
+        except RuntimeError as exc:
+            logger.warning("OCR failed for %s: %s", f.filename, exc)
+            warnings.append(f"{f.filename}: OCR failed — check server logs for details.")
 
     if not ocr_segments:
         return jsonify({"error": "All images failed OCR.", "details": warnings}), 422
@@ -188,4 +196,5 @@ def export_pdf():
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "5000"))
-    app.run(debug=True, port=port)
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(debug=debug, port=port)

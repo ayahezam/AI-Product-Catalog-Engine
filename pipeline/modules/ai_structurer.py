@@ -4,6 +4,7 @@ Sends OCR text to Gemini and forces a strict JSON response that
 fills in the fields that regex/rules could not extract.
 """
 import json
+import logging
 import os
 import re
 
@@ -12,6 +13,8 @@ from google.genai import types
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+
+logger = logging.getLogger(__name__)
 
 # Schema skeleton sent to Gemini so it always returns the correct shape.
 _SCHEMA = {
@@ -94,9 +97,14 @@ def extract_ai_fields(text: str, regex_fields: dict, rule_fields: dict) -> dict:
         return {"_raw": parsed, "_flat": flat}
 
     except json.JSONDecodeError as exc:
+        logger.warning("Gemini returned invalid JSON: %s", exc)
         return {"_raw": {}, "_flat": {}, "_error": f"JSON parse error: {exc}"}
-    except Exception as exc:  # noqa: BLE001
+    except (ValueError, RuntimeError, OSError) as exc:
+        logger.warning("AI structuring failed: %s", exc)
         return {"_raw": {}, "_flat": {}, "_error": str(exc)}
+    except Exception as exc:  # noqa: BLE001 — catch-all for unexpected API errors
+        logger.warning("AI structuring unexpected error: %s", exc)
+        return {"_raw": {}, "_flat": {}, "_error": "AI structuring unavailable"}
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
