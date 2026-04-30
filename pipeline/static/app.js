@@ -55,6 +55,12 @@ function addFiles(files) {
 function addThumb(file) {
   const reader = new FileReader();
   reader.onload = e => {
+    // Wrapper container for the whole preview unit
+    const wrapper = document.createElement('div');
+    wrapper.className = 'preview-thumb-wrapper';
+    wrapper.dataset.name = file.name;
+
+    // Image container with remove button
     const div = document.createElement('div');
     div.className = 'preview-thumb';
     div.dataset.name = file.name;
@@ -72,14 +78,62 @@ function addThumb(file) {
     div.appendChild(img);
     div.appendChild(rmBtn);
 
+    // Quality badge (shown after analysis)
+    const qualityBadge = document.createElement('div');
+    qualityBadge.className = 'quality-badge';
+    qualityBadge.textContent = 'Analyzing…';
+    qualityBadge.style.background = '#9ca3af';
+
+    // Processing status indicator (shown after processing)
+    const processingIndicator = document.createElement('div');
+    processingIndicator.className = 'processing-indicator';
+    processingIndicator.style.display = 'none';
+
+    wrapper.appendChild(div);
+    wrapper.appendChild(qualityBadge);
+    wrapper.appendChild(processingIndicator);
+
     rmBtn.addEventListener('click', () => {
       uploadedFiles = uploadedFiles.filter(f => !(f.name === file.name && f.size === file.size));
-      div.remove();
+      wrapper.remove();
       processBtn.disabled = uploadedFiles.length === 0;
     });
-    previewStrip.appendChild(div);
+    previewStrip.appendChild(wrapper);
+
+    // Analyze image quality
+    analyzeImageQuality(file, qualityBadge);
   };
   reader.readAsDataURL(file);
+}
+
+async function analyzeImageQuality(file, qualityBadge) {
+  try {
+    const form = new FormData();
+    form.append('images', file);
+
+    const res = await fetch('/analyze-quality', {
+      method: 'POST',
+      body: form
+    });
+    const data = await res.json();
+
+    if (data.analysis && data.analysis[0]) {
+      const result = data.analysis[0];
+      if (result.error) {
+        qualityBadge.textContent = 'Error';
+        qualityBadge.style.background = '#ef4444';
+        return;
+      }
+
+      // Update quality badge
+      qualityBadge.textContent = result.quality.toUpperCase();
+      qualityBadge.className = `quality-badge ${result.quality}`;
+    }
+  } catch (err) {
+    console.error('Quality analysis error:', err);
+    qualityBadge.textContent = 'Error';
+    qualityBadge.style.background = '#ef4444';
+  }
 }
 
 // ── Run pipeline ──────────────────────────────────────────────────────────────
@@ -91,6 +145,17 @@ processBtn.addEventListener('click', async () => {
   fieldsPanel.innerHTML = '';
   missingEl.style.display = 'none';
   ocrPreview.style.display = 'none';
+
+  // Reset all processing indicators
+  const allPreviews = previewStrip.querySelectorAll('.preview-thumb-wrapper');
+  allPreviews.forEach(preview => {
+    const indicator = preview.querySelector('.processing-indicator');
+    if (indicator) {
+      indicator.textContent = 'Processing...';
+      indicator.classList.remove('done');
+      indicator.style.display = 'block';
+    }
+  });
 
   const form = new FormData();
   uploadedFiles.forEach(f => form.append('images', f));
@@ -117,6 +182,17 @@ processBtn.addEventListener('click', async () => {
 
     productData = data.result;
     renderFields(productData);
+
+    // Show "done" status on all image previews
+    const allPreviews = previewStrip.querySelectorAll('.preview-thumb-wrapper');
+    allPreviews.forEach(preview => {
+      const indicator = preview.querySelector('.processing-indicator');
+      if (indicator) {
+        indicator.textContent = '✓ Done';
+        indicator.classList.add('done');
+        indicator.style.display = 'block';
+      }
+    });
 
   } catch (err) {
     showStatus('Network error: ' + err.message, 'error');

@@ -126,6 +126,34 @@ header span.tag {
   align-items: center;
   justify-content: center;
 }
+.preview-thumb .quality-badge {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.quality-badge.excellent { background: #10b981; }
+.quality-badge.good { background: #3b82f6; }
+.quality-badge.fair { background: #f59e0b; }
+.quality-badge.poor { background: #ef4444; }
+.preview-thumb-wrapper {
+  display: inline-block;
+}
+.processing-indicator {
+  font-size: 0.65rem;
+  color: var(--brand);
+  font-weight: 600;
+  margin-top: 2px;
+  text-align: center;
+}
+.processing-indicator.done {
+  color: var(--success);
+}
 
 /* ── Buttons ──────────────────────────────────────────────────────────────── */
 .btn {

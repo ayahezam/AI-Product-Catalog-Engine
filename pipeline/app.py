@@ -15,6 +15,7 @@ import io
 import json
 import logging
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # ── third-party ───────────────────────────────────────────────────────────────
 from flask import Flask, jsonify, render_template, request, send_file
@@ -27,8 +28,9 @@ from modules.ai_structurer import (
 )
 from modules.enricher import enrich_fields
 from modules.merger import merge_results
-from modules.ocr import extract_text
+from modules.ocr import extract_text_detailed
 from modules.pdf_generator import generate_pdf
+from modules.preprocessing import assess_image_quality
 from modules.regex_extractor import extract_regex_fields
 from modules.rule_mapper import extract_rule_fields
 from modules.text_cleaner import clean_text
@@ -131,6 +133,70 @@ def debug_env():
     return jsonify(info)
 
 
+@app.route("/analyze-quality", methods=["POST"])
+def analyze_quality():
+    """
+    Analyze image quality and suggest preprocessing steps.
+    Accepts multipart form data with 'images' field.
+    Returns quality metrics for each image.
+    """
+    if "images" not in request.files:
+        return jsonify({"error": "No 'images' field in request."}), 400
+
+    files = [f for f in request.files.getlist("images") if f.filename]
+    if not files:
+        return jsonify({"error": "No image files provided."}), 400
+
+    results = []
+    for f in files:
+        if not _allowed(f.filename):
+            results.append({
+                "filename": f.filename,
+                "error": "Unsupported file type"
+            })
+            continue
+
+        image_bytes = f.read()
+        ok, msg = _validate_image(image_bytes)
+        if not ok:
+            results.append({
+                "filename": f.filename,
+                "error": msg
+            })
+            continue
+
+        try:
+            quality_metrics = assess_image_quality(image_bytes)
+            
+            # Determine which preprocessing steps will be applied
+            preprocessing_steps = []
+            if quality_metrics.quality_rating == "poor":
+                preprocessing_steps = ["Auto-rotate", "Deskew", "Denoise", "Enhance contrast"]
+            elif quality_metrics.quality_rating == "fair":
+                preprocessing_steps = ["Auto-rotate", "Deskew", "Enhance contrast"]
+            elif quality_metrics.quality_rating == "good":
+                preprocessing_steps = ["Auto-rotate"]
+            # excellent: no preprocessing needed
+            
+            results.append({
+                "filename": f.filename,
+                "quality": quality_metrics.quality_rating,
+                "blur_score": round(quality_metrics.blur_score, 2),
+                "brightness": round(quality_metrics.brightness, 2),
+                "contrast": round(quality_metrics.contrast, 2),
+                "resolution": quality_metrics.resolution,
+                "preprocessing_steps": preprocessing_steps
+            })
+        except Exception as exc:
+            logger.error("Quality analysis failed for %s: %s", f.filename, exc)
+            results.append({
+                "filename": f.filename,
+                "error": f"Analysis failed: {exc}"
+            })
+
+    return jsonify({"analysis": results})
+
+
 @app.route("/process", methods=["POST"])
 def process():
     if "images" not in request.files:
@@ -140,8 +206,8 @@ def process():
     if not files:
         return jsonify({"error": "No images provided."}), 400
 
-    ocr_segments: list[str] = []
-    valid_image_bytes: list[bytes] = []
+    # Pre-validate and prepare files
+    valid_files = []
     warnings: list[str] = []
 
     for f in files:
@@ -155,13 +221,53 @@ def process():
             warnings.append(f"{f.filename}: {msg}")
             continue
 
+        valid_files.append((f.filename, image_bytes))
+
+    if not valid_files:
+        return jsonify({"error": "All images failed validation.", "details": warnings}), 422
+
+    # Parallel OCR extraction using ThreadPoolExecutor with order preservation
+    valid_image_bytes = []
+    ocr_segments: list[str] = []
+
+    def extract_ocr_for_parallel(file_tuple: tuple[str, bytes]) -> tuple[str, dict]:
+        """Extract OCR from a single image (for parallel execution)."""
+        filename, image_bytes = file_tuple
         try:
-            text = extract_text(image_bytes, filename=f.filename)
-            ocr_segments.append(text)
-            valid_image_bytes.append(image_bytes)
-        except RuntimeError as exc:
-            logger.warning("OCR failed for %s: %s", f.filename, exc)
-            warnings.append(f"{f.filename}: OCR failed — {exc}")
+            result = extract_text_detailed(image_bytes, filename=filename)
+            text = result["text"]
+            confidence = result["confidence"]
+            engine = result["engine"]
+            logger.info(f"OCR: {engine} @ {confidence:.0%} for {filename}")
+            return filename, {
+                "text": text,
+                "confidence": confidence,
+                "engine": engine,
+                "success": True,
+                "error": None
+            }
+        except Exception as exc:
+            logger.error(f"OCR failed for {filename}: {exc}")
+            return filename, {
+                "text": None,
+                "success": False,
+                "error": str(exc)
+            }
+
+    # Process images in parallel with order preservation (max 4 workers)
+    max_workers = min(4, len(valid_files))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        # Use map() to preserve original order
+        results = list(executor.map(extract_ocr_for_parallel, valid_files))
+
+    # Process results in original order
+    for i, (filename, result) in enumerate(results):
+        if result["success"]:
+            ocr_segments.append(result["text"])
+            # Get the image bytes for this file (from original valid_files order)
+            valid_image_bytes.append(valid_files[i][1])
+        else:
+            warnings.append(f"{filename}: OCR failed — {result['error']}")
 
     if not ocr_segments:
         return jsonify({"error": "All images failed OCR.", "details": warnings}), 422
