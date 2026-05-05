@@ -1,0 +1,27 @@
+# Primary translation API
+mistralai==2.4.4
+
+# Fallback: Google Translate via deep-translator (no httpx version conflict)
+deep-translator==1.11.4
+
+# Language detection
+langdetect
+
+# Prompt templating
+jinja2
+
+# Environment config
+python-dotenv
+
+# HTTP client (version resolved to be compatible with mistralai 2.x)
+httpx==0.28.1
+
+# Web framework
+fastapi
+pydantic>=2.0
+uvicorn
+pytest==9.0.3
+pytest-asyncio==1.3.0
+google-generativeai==0.8.6
+groq==1.1.0
+google-api-core==2.30.3
