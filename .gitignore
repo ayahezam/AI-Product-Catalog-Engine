@@ -17,3 +17,5 @@ env/
 .DS_Store
 Thumbs.db
 Music/
+!Music/group project/
+!Music/group project/**
