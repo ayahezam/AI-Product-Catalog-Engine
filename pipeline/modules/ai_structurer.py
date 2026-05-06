@@ -161,7 +161,10 @@ def autofill_missing_fields(
         return {}
 
     missing_fields = _collect_missing_fields(validated_result)
+    logger.info(f"[DEBUG] autofill_missing_fields called with {len(missing_fields)} missing fields: {missing_fields}")
+    
     if not missing_fields:
+        logger.info("[DEBUG] No missing fields detected, returning empty dict")
         return {}
 
     schema_str = json.dumps(_SCHEMA, indent=2)
@@ -195,7 +198,9 @@ def autofill_missing_fields(
         raw_text = re.sub(r"^```(?:json)?\s*", "", response.text.strip())
         raw_text = re.sub(r"\s*```$", "", raw_text)
         suggestions: dict = json.loads(raw_text)
-        return {k: v for k, v in suggestions.items() if v and v != ""}
+        result = {k: v for k, v in suggestions.items() if v and v != ""}
+        logger.info(f"[DEBUG] autofill_missing_fields returning {len(result)} suggestions: {result}")
+        return result
 
     except json.JSONDecodeError as exc:
         logger.warning("[gemini] autofill invalid JSON: %s", exc)
@@ -282,10 +287,12 @@ def _collect_missing_fields(validated_result: dict) -> list[str]:
         return False
 
     for section, fields in validated_result.items():
-        if section.startswith("_") or not isinstance(fields, dict):
+        # Skip metadata section and any section starting with "_"
+        if section.startswith("_") or section == "metadata" or not isinstance(fields, dict):
             continue
         for key, val in fields.items():
             if _is_empty(val):
                 missing.append(f"{section}.{key}")
 
+    logger.info(f"[DEBUG] Missing fields detected: {missing}")
     return missing

@@ -70,8 +70,31 @@ def extract_regex_fields(text: str) -> dict:
         results["percentages"] = _field(percentages, 0.90)
 
     # ── Phone number ──────────────────────────────────────────────────────────
-    m = re.search(r"\+?\d[\d\s\-\(\)]{7,}\d", text)
-    if m:
-        results["phone"] = _field(m.group(0).strip(), 0.80)
+    # e.g. "+1-555-123-4567", "(555) 123 4567", "+33 1 23 45 67 89"
+    phone_patterns = [
+        r"\+\d{1,3}\s?[\d\s\-\(\)]{8,}",  # International format
+        r"\(?[\d\s\-]{10,}\)?",  # Domestic format
+    ]
+    for pattern in phone_patterns:
+        m = re.search(pattern, text)
+        if m:
+            phone = m.group(0).strip()
+            # Validate it has at least 7 digits
+            if len(re.findall(r'\d', phone)) >= 7:
+                results["phone"] = _field(phone, 0.85)
+                break
+
+    # ── Website ───────────────────────────────────────────────────────────────
+    # e.g. "www.example.com", "https://example.com", "example.com"
+    m = re.search(
+        r"(?:https?://)?(?:www\.)?[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z]{2,})+",
+        text,
+        re.IGNORECASE,
+    )
+    if m and m.group(0) != text[:len(m.group(0))]:  # Avoid matching just domain parts
+        website = m.group(0)
+        # Ensure it has at least 2 dots or is clearly a domain
+        if website.count('.') >= 1 or website.startswith(('http://', 'https://', 'www.')):
+            results["website"] = _field(website, 0.90)
 
     return results

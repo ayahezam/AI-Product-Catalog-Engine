@@ -324,6 +324,7 @@ function renderFields(data) {
   const sources    = data.metadata?.sources        || {};
   const confidence = data.metadata?.confidence_score || {};
   const aiFields   = data.metadata?.ai_fields       || [];
+  const candidates = data.metadata?.field_candidates || {};
 
   SECTIONS.forEach(section => {
     const sectionData = data[section.key] || {};
@@ -346,6 +347,7 @@ function renderFields(data) {
       const src       = sources[dotted];
       const conf      = confidence[dotted];
       const isAI      = aiFields.includes(dotted);
+      const hasCandidates = candidates[dotted] && candidates[dotted].length > 0;
 
       const row = document.createElement('div');
       row.className = 'field-row';
@@ -395,13 +397,14 @@ function renderFields(data) {
         meta.appendChild(warn);
       }
 
-      // AI Suggest button for empty / missing fields
-      const suggestBtn = document.createElement('button');
-      suggestBtn.className = 'btn btn-secondary btn-sm';
-      suggestBtn.textContent = '✨ Suggest';
-      suggestBtn.dataset.dotted = dotted;
-      suggestBtn.addEventListener('click', () => handleSuggest(dotted, input, suggestBtn));
-      meta.appendChild(suggestBtn);
+      // Field candidates selector (if multiple candidates available)
+      if (hasCandidates && candidates[dotted].length > 1) {
+        const candidateBtn = document.createElement('button');
+        candidateBtn.className = 'btn btn-secondary btn-sm';
+        candidateBtn.textContent = `📋 ${candidates[dotted].length} options`;
+        candidateBtn.addEventListener('click', () => showCandidateSelector(dotted, candidates[dotted], input));
+        meta.appendChild(candidateBtn);
+      }
 
       right.appendChild(input);
       right.appendChild(meta);
@@ -425,37 +428,79 @@ function renderFields(data) {
   exportPdfBtn.disabled  = false;
 }
 
-// ── Per-field AI suggest ──────────────────────────────────────────────────────
-async function handleSuggest(dotted, inputEl, btn) {
-  const productName = getFieldValue('general_info', 'product_name') || 'unknown product';
-  const origin      = getFieldValue('general_info', 'origin') || '';
-  const context     = `${productName}${origin ? ' from ' + origin : ''}`;
+// ── Field Candidates Selector ────────────────────────────────────────────────
+function showCandidateSelector(dotted, candidateList, targetInput) {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
 
-  setBusy(btn, '…');
-  try {
-    const res  = await fetch('/suggest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ field: dotted, context }),
-    });
-    const data = await res.json();
-    if (data.suggestion) {
-      inputEl.value = data.suggestion;
-      inputEl.classList.remove('missing');
-      // Add AI badge if not already present
-      const meta = inputEl.closest('.field-right').querySelector('.field-meta');
-      if (meta && !meta.querySelector('.src-ai')) {
-        const badge = document.createElement('span');
-        badge.className = 'source-badge src-ai';
-        badge.textContent = 'ai';
-        meta.prepend(badge);
-      }
+  const content = document.createElement('div');
+  content.className = 'modal-content';
+
+  const title = document.createElement('h3');
+  title.textContent = `Choose value for ${dotted}`;
+  content.appendChild(title);
+
+  const list = document.createElement('div');
+  list.className = 'candidate-list';
+
+  candidateList.forEach((candidate, idx) => {
+    const item = document.createElement('div');
+    item.className = 'candidate-item';
+
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = `candidate_${dotted}`;
+    radio.value = idx;
+    if (idx === 0) radio.checked = true;
+
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(` ${candidate.value}`));
+
+    const info = document.createElement('small');
+    info.className = 'candidate-info';
+    info.innerHTML = `<br/> <strong>Source:</strong> ${candidate.source} | <strong>Confidence:</strong> ${Math.round(candidate.confidence * 100)}%`;
+
+    item.appendChild(label);
+    item.appendChild(info);
+    list.appendChild(item);
+  });
+
+  content.appendChild(list);
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'modal-buttons';
+
+  const confirmBtn = document.createElement('button');
+  confirmBtn.className = 'btn btn-primary';
+  confirmBtn.textContent = 'Select';
+  confirmBtn.addEventListener('click', () => {
+    const selected = document.querySelector(`input[name="candidate_${dotted}"]:checked`);
+    if (selected) {
+      const idx = parseInt(selected.value);
+      targetInput.value = candidateList[idx].value;
+      targetInput.classList.remove('missing');
+      showStatus(`✓ Selected ${candidateList[idx].source} value for ${dotted}`, 'success');
     }
-  } catch (err) {
-    showStatus('Suggest error: ' + err.message, 'error');
-  } finally {
-    resetBtn(btn, '✨ Suggest');
-  }
+    modal.remove();
+  });
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.className = 'btn btn-secondary';
+  cancelBtn.textContent = 'Cancel';
+  cancelBtn.addEventListener('click', () => modal.remove());
+
+  btnRow.appendChild(confirmBtn);
+  btnRow.appendChild(cancelBtn);
+  content.appendChild(btnRow);
+
+  modal.appendChild(content);
+  document.body.appendChild(modal);
+
+  // Close on background click
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.remove();
+  });
 }
 
 // ── Sync UI edits back to productData ────────────────────────────────────────

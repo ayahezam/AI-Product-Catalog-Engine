@@ -24,7 +24,6 @@ from flask import Flask, jsonify, render_template, request, send_file
 from modules.ai_structurer import (
     autofill_missing_fields,
     extract_ai_fields,
-    suggest_missing_field,
 )
 from modules.enricher import enrich_fields
 from modules.merger import merge_results
@@ -229,6 +228,7 @@ def process():
     # Parallel OCR extraction using ThreadPoolExecutor with order preservation
     valid_image_bytes = []
     ocr_segments: list[str] = []
+    ocr_confidences: list[float] = []  # Track OCR confidence per image
 
     def extract_ocr_for_parallel(file_tuple: tuple[str, bytes]) -> tuple[str, dict]:
         """Extract OCR from a single image (for parallel execution)."""
@@ -250,6 +250,7 @@ def process():
             logger.error(f"OCR failed for {filename}: {exc}")
             return filename, {
                 "text": None,
+                "confidence": 0.0,
                 "success": False,
                 "error": str(exc)
             }
@@ -264,10 +265,14 @@ def process():
     for i, (filename, result) in enumerate(results):
         if result["success"]:
             ocr_segments.append(result["text"])
+            ocr_confidences.append(result["confidence"])
             # Get the image bytes for this file (from original valid_files order)
             valid_image_bytes.append(valid_files[i][1])
         else:
             warnings.append(f"{filename}: OCR failed — {result['error']}")
+    
+    # Calculate average OCR confidence
+    avg_ocr_confidence = sum(ocr_confidences) / len(ocr_confidences) if ocr_confidences else 1.0
 
     if not ocr_segments:
         return jsonify({"error": "All images failed OCR.", "details": warnings}), 422
@@ -281,17 +286,57 @@ def process():
         image_bytes_list=valid_image_bytes,
     )
 
-    merged    = merge_results(regex_fields, rule_fields, ai_fields)
+    # Pass OCR confidence to merger (weights regex/rules by quality)
+    merged    = merge_results(
+        regex_fields, rule_fields, ai_fields,
+        ocr_confidence=avg_ocr_confidence,
+        multi_image_data=None  # Multi-image consistency for future enhancement
+    )
     validated = validate_and_score(merged)
 
+    # Auto-fill missing fields with Gemini (new behavior)
+    autofill_suggestions = autofill_missing_fields(validated, image_bytes_list=valid_image_bytes)
+    logger.info(f"[DEBUG] autofill_suggestions: {autofill_suggestions}")
+    
+    # Merge autofill suggestions into field_candidates as additional options
+    field_candidates = validated["metadata"].get("field_candidates", {})
+    logger.info(f"[DEBUG] field_candidates before merge: {field_candidates}")
+    for dotted_field, ai_value in autofill_suggestions.items():
+        if dotted_field not in field_candidates:
+            # Create new candidate entry if field doesn't have options yet
+            field_candidates[dotted_field] = [
+                {
+                    "value": str(ai_value),
+                    "confidence": 0.70,
+                    "source": "ai"
+                }
+            ]
+        else:
+            # Add AI suggestion as additional candidate
+            # Check if this AI value already exists
+            ai_exists = any(
+                str(c.get("value", "")).lower() == str(ai_value).lower()
+                for c in field_candidates[dotted_field]
+            )
+            if not ai_exists:
+                field_candidates[dotted_field].append({
+                    "value": str(ai_value),
+                    "confidence": 0.70,
+                    "source": "ai"
+                })
+    
+    validated["metadata"]["field_candidates"] = field_candidates
+    logger.info(f"[DEBUG] field_candidates after merge: {field_candidates}")
+    
     session_id = str(uuid.uuid4())
     _IMAGE_CACHE[session_id] = valid_image_bytes
 
     return jsonify({
-        "ocr_text":   raw_text,
-        "result":     validated,
-        "warnings":   warnings,
-        "session_id": session_id,
+        "ocr_text":         raw_text,
+        "result":           validated,
+        "field_candidates": field_candidates,
+        "warnings":         warnings,
+        "session_id":       session_id,
     })
 
 
@@ -313,31 +358,6 @@ def autofill():
     return jsonify({"suggestions": suggestions})
 
 
-@app.route("/suggest", methods=["POST"])
-def suggest():
-    """
-    Suggest a value for a single field (user-triggered regeneration).
-    Body: { "field": "pricing.MOQ", "context": "...", "session_id": "..." }
-    Also accepts multipart with optional fresh image uploads.
-    """
-    if request.content_type and "multipart" in request.content_type:
-        field      = (request.form.get("field") or "").strip()
-        context    = (request.form.get("context") or "").strip()
-        session_id = (request.form.get("session_id") or "").strip()
-        fresh_imgs = [f.read() for f in request.files.getlist("images") if f.filename]
-    else:
-        body       = request.get_json(silent=True) or {}
-        field      = body.get("field", "").strip()
-        context    = body.get("context", "").strip()
-        session_id = body.get("session_id", "").strip()
-        fresh_imgs = []
-
-    if not field:
-        return jsonify({"error": "'field' is required."}), 400
-
-    image_bytes_list = fresh_imgs or _get_cached_images(session_id)
-    suggestion = suggest_missing_field(field, context, image_bytes_list)
-    return jsonify({"suggestion": suggestion})
 
 
 @app.route("/enrich", methods=["POST"])
