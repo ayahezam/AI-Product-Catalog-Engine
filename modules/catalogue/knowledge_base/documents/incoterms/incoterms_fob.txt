@@ -1,0 +1,16 @@
+---
+chunk_id: incoterms_fob
+TITLE: FOB (Free On Board)
+MARKET: global
+CATEGORY: incoterms
+LANGUAGE: en
+confidence: high
+status: active
+---
+FOB (Free On Board) is an Incoterm for sea and inland waterway transport only.
+Seller's Obligation: The seller must clear the goods for export and load them on board the vessel nominated by the buyer at the named port of shipment. The seller bears all costs and risks up to that point.
+Buyer's Obligation: The buyer nominates the vessel, pays the main freight, and bears all risks of loss or damage from the moment the goods are on board the vessel.
+Risk Transfer Point: Risk transfers from seller to buyer when the goods are safely loaded on board the vessel at the port of origin.
+When to Use: Best suited for bulk or non-containerized cargo (e.g., grain, oil in bulk). 
+Common Mistake: Exporters frequently use FOB for containerized freight. According to ICC 2020 rules, FCA (Free Carrier) should be used for containers because risk transfers when the container is handed to the terminal operator, not when it is loaded on the ship.
+Algerian Ports: For Algerian exporters, FOB is commonly applied at major ports like Algiers, Oran, Bejaia, and Annaba for bulk agricultural or mineral exports.

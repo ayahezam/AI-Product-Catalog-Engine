@@ -1,0 +1,120 @@
+{
+  "company": {
+    "name": "Huileries du Tell",
+    "country": "Algeria",
+    "tagline": "Pure Algerian Excellence — Since 1982",
+    "history": "Founded in 1982 in Kabylie, Huileries du Tell has grown from a family-owned olive mill into one of Algeria's premier producers of extra-virgin olive oil. With over 40 years of expertise, we source olives exclusively from the fertile Tell Atlas region, known for its exceptional terroir and traditional cultivation methods.",
+    "main_activity": "Production and export of premium extra-virgin olive oil and olive-based products",
+    "export_years": 15,
+    "served_markets": ["EU", "Gulf", "Africa"],
+    "industrial_capacity": "Modern cold-press facility with 5,000 tonnes annual crushing capacity, ISO-certified laboratory, and temperature-controlled storage for 2,000 tonnes. Production line includes automated bottling (2,400 bottles/hour) and private labeling capability.",
+    "quality_vision": "Our quality commitment is anchored in full traceability from grove to bottle. Every batch undergoes laboratory analysis for acidity, peroxide value, and organoleptic profiling. We maintain continuous improvement through our ISO 22000 food safety management system.",
+    "esg_commitments": "We invest in sustainable agriculture by supporting 200+ family-owned olive groves with organic transition programs. Our facility runs on 40% solar energy, and we recycle 100% of olive pomace into biomass fuel. Social programs include annual scholarships for agricultural students in Tizi Ouzou province."
+  },
+  "product": {
+    "product_name_fr": "Huile d'Olive Extra Vierge — Récolte Précoce",
+    "product_name_en": "Extra-Virgin Olive Oil — Early Harvest",
+    "product_sku": "HVOO-EH-500",
+    "hs_code": "1509.10",
+    "brand": "Tell Gold",
+    "country_of_origin": "Algeria",
+
+    "composition": "100% Extra-virgin olive oil. Single origin: Chemlal and Azeradj olive varieties from Tell Atlas region. Cold-pressed within 6 hours of harvest.",
+    "dimensions": "Bottle: 70mm diameter × 250mm height",
+    "net_weight": "500 mL (458 g)",
+    "gross_weight": "850 g (including glass bottle and cap)",
+    "tolerances": "Net volume: ±1.5% as per EU Regulation 76/211/EEC",
+    "applicable_norms": "Codex Alimentarius STAN 33-1981, EU Regulation 29/2012, IOC Trade Standard",
+    "shelf_life": "24 months from bottling date",
+    "storage_conditions": "Store in a cool, dry place away from direct sunlight. Optimal temperature: 14–18°C.",
+
+    "quality_norms": "Acidity ≤ 0.3%, Peroxide value ≤ 12 meq O2/kg, UV K232 ≤ 2.20, K270 ≤ 0.18",
+    "regulatory_compliance_eu": "Compliant with EU Regulation 29/2012 on marketing standards for olive oil. CE marking. Full nutritional labeling per EU Reg. 1169/2011.",
+    "regulatory_compliance_usa": "FDA registered facility. Compliant with 21 CFR Part 101 labeling requirements.",
+    "regulatory_compliance_other": "IANOR NF EN ISO standards for Algerian domestic market. Gulf Standards GSO 498 for GCC export.",
+    "tests_performed": "Full physicochemical analysis per IOC methods. Organoleptic panel testing (IOC-certified panel). Pesticide residue analysis (EU MRL compliant). Heavy metals screening.",
+
+    "certifications": [
+      {
+        "name": "Ecocert",
+        "certifying_body": "Ecocert SA",
+        "status": "Active",
+        "valid_until": "2027-03-15",
+        "document_path": "",
+        "verified": false
+      },
+      {
+        "name": "ISO 22000",
+        "certifying_body": "Bureau Veritas",
+        "status": "Active",
+        "valid_until": "2027-06-30",
+        "document_path": "",
+        "verified": false
+      }
+    ],
+
+    "packaging_type": "Glass bottle with anti-drip pourer cap",
+    "packaging_description": "500mL dark glass bottle (UV protection), anti-drip pourer insert, tamper-evident cap, shrink-wrap seal. Carton: 12 bottles per carton, corrugated cardboard with internal dividers.",
+    "units_per_carton": 12,
+    "cartons_per_pallet": 80,
+    "cbm_volume": "0.018 CBM per carton",
+    "pallet_weight": "780 kg (full Euro pallet)",
+    "incoterms_available": ["EXW", "FOB", "CIF"],
+    "departure_ports": ["Algiers", "Oran"],
+
+    "monthly_capacity": "40,000 bottles (20 tonnes)",
+    "moq": "500 cartons (6,000 bottles)",
+    "lead_time_days": "14–21 days from order confirmation",
+    "volume_flexibility": "Flexible up to 80,000 bottles/month during harvest season (Oct–Jan). Off-season capacity may be limited. Contact us for large orders >50,000 bottles.",
+
+    "price_currency": "USD",
+    "price_indicative": "12.50 USD/bottle FOB Algiers (500mL)",
+    "payment_conditions": "30% advance on order confirmation, 70% against copy of B/L. LC at sight accepted for orders >10,000 USD.",
+    "volume_discounts": "5% discount on orders ≥2,000 cartons. 8% discount on annual contracts ≥10,000 cartons. Private label pricing available on request.",
+
+    "raw_material_origin": "Olives sourced from 200+ family-owned groves in Tizi Ouzou and Béjaïa provinces, Tell Atlas region. Altitude: 400–800m. Harvest: October–January.",
+    "batch_traceability": "Full lot traceability from grove to bottle. Each bottle carries a unique batch code linking to: harvest date, grove location (GPS), pressing date, bottling date, and lab analysis certificate number.",
+    "environmental_impact": "Carbon footprint: 0.8 kg CO2e per bottle (farm to port). 40% solar-powered facility. Zero waste: olive pomace → biomass fuel, wastewater → biogas. Glass bottles sourced from 60% recycled content.",
+    "social_commitments": "Fair pricing guarantee for olive growers (15% above market average). Annual agricultural scholarships (10/year). Women's cooperative partnership for hand-picked premium lots.",
+
+    "commercial_contact_name": "Karim Bouzid",
+    "commercial_contact_email": "export@huileriesdutell.dz",
+    "commercial_contact_phone": "+213 555 123 456",
+    "quality_contact_name": "Dr. Amina Ferhat",
+    "quality_contact_email": "quality@huileriesdutell.dz",
+
+    "photo_paths": ["uploads/sample/olive_oil_1.jpg", "uploads/sample/olive_oil_2.jpg"],
+    "target_markets": ["EU", "Gulf"],
+    "target_languages": ["FR", "EN"],
+
+    "description_fr": "Notre huile d'olive extra vierge récolte précoce est le fleuron de notre gamme. Pressée à froid dans les 6 heures suivant la cueillette, elle offre un profil gustatif intense aux notes d'artichaut frais, d'amande verte et de tomate. Son taux d'acidité exceptionnellement bas (≤ 0.3%) témoigne de la qualité irréprochable de nos olives Chemlal et Azeradj, cultivées sur les hauteurs du Tell Atlas algérien.",
+    "description_en": "Our early harvest extra-virgin olive oil is the flagship of our range. Cold-pressed within 6 hours of picking, it delivers an intense flavour profile with notes of fresh artichoke, green almond, and tomato. Its exceptionally low acidity (≤ 0.3%) reflects the impeccable quality of our Chemlal and Azeradj olives, grown in the highlands of Algeria's Tell Atlas.",
+
+    "buyer_benefits_fr": [
+      "Acidité ultra-basse ≤ 0.3% — qualité premium garantie",
+      "Traçabilité complète du verger à la bouteille",
+      "Certifications BIO (Ecocert) et ISO 22000",
+      "Capacité de private label et packaging personnalisé"
+    ],
+    "buyer_benefits_en": [
+      "Ultra-low acidity ≤ 0.3% — guaranteed premium quality",
+      "Full traceability from grove to bottle",
+      "Organic (Ecocert) and ISO 22000 certified",
+      "Private label and custom packaging capability"
+    ],
+
+    "export_arguments_fr": [
+      "Prix compétitif par rapport aux huiles italiennes et espagnoles de qualité équivalente",
+      "Proximité géographique de l'UE — transit maritime 3 à 5 jours",
+      "Capacité de production flexible avec pics saisonniers"
+    ],
+    "export_arguments_en": [
+      "Competitive pricing versus equivalent Italian and Spanish oils",
+      "Geographical proximity to EU — 3–5 day sea transit",
+      "Flexible production capacity with seasonal peaks"
+    ],
+
+    "esg_statement_fr": "Huileries du Tell s'engage pour une agriculture durable et responsable. Nous accompagnons plus de 200 familles oléicoles dans leur transition vers l'agriculture biologique, tout en réduisant notre empreinte carbone grâce à l'énergie solaire et la valorisation des sous-produits oléicoles.",
+    "esg_statement_en": "Huileries du Tell is committed to sustainable and responsible agriculture. We support over 200 olive-growing families in their organic transition, while reducing our carbon footprint through solar energy and olive by-product valorization."
+  }
+}

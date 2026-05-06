@@ -1,0 +1,10 @@
+---
+TITLE: EU-Algeria Association Agreement
+MARKET: EU
+CATEGORY: trade_agreement
+LANGUAGE: en
+---
+The EU-Algeria Association Agreement governs bilateral trade.
+Tariff Benefits: Algerian industrial products generally enter the EU duty-free. Agricultural and processed agricultural products benefit from reduced tariffs or duty-free quotas, provided they meet Rules of Origin criteria.
+Rules of Origin: To claim preferential tariff treatment, the exporter must prove the goods are "wholly obtained" or have undergone "sufficient working or processing" in Algeria.
+Documentation: Exporters must provide an EUR.1 movement certificate, issued and stamped by Algerian Customs at the time of export. Without an EUR.1 certificate, the EU importer will pay standard MFN (Most Favored Nation) tariffs, making the product less competitive.

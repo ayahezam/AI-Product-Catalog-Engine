@@ -1,0 +1,19 @@
+<div class="commercial-page">
+
+    <div class="brand-bar"></div>
+
+    <h2 class="page-title">Commercial Conditions</h2>
+
+    <div class="commercial-box">
+        <div class="conf-label">Confidential — For qualified buyers under NDA</div>
+        <table class="data-table" style="margin-bottom:0;">
+            <tr><td class="label-cell">Monthly Capacity</td><td class="value-cell">{{ monthly_capacity | default("On request") }}</td></tr>
+            <tr><td class="label-cell">MOQ</td><td class="value-cell">{{ moq | default("On request") }}</td></tr>
+            <tr><td class="label-cell">Lead Time</td><td class="value-cell">{{ lead_time_days | default("On request") }}</td></tr>
+            <tr><td class="label-cell">Indicative Price</td><td class="value-cell">{{ price_currency | default("") }} {{ price_indicative | default("On request") }}</td></tr>
+            <tr><td class="label-cell">Payment Terms</td><td class="value-cell">{{ payment_conditions | default("On request") }}</td></tr>
+            <tr><td class="label-cell">Volume Discounts</td><td class="value-cell">{{ volume_discounts | default("On request") }}</td></tr>
+        </table>
+    </div>
+
+</div>

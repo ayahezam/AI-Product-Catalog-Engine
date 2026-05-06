@@ -1,0 +1,50 @@
+---
+chunk_id: EU848-MISLEADING-CLAIMS
+title: Forbidden Organic Wording and Misleading Marketing
+category: organic_compliance
+document_type: organic_regulation
+chunk_type: compliance_requirement
+market: eu
+jurisdiction: european_union
+language: en
+source_type: official_regulation
+source_url: https://eur-lex.europa.eu/eli/reg/2018/848/oj
+authority: European Parliament and Council
+authority_level: official_regulator
+publication_date: '2018-05-30'
+last_verified: '2024-05-01'
+status: active
+confidence: high
+source_trust_level: official_regulator
+content_authoritativeness: primary_law
+embedding_priority: critical
+retrieval_summary: Legal prohibitions against misleading organic claims, including
+  restrictions on brand names and trademarks that falsely imply organic status.
+retrieval_intents:
+- organic_export
+- eu_organic_compliance
+- coi_requirement
+- organic_labeling
+- certification_validation
+- green_claims_validation
+retrieval_keywords:
+- misleading_claims
+- greenwashing
+- trademark_restrictions
+- gmo_prohibition
+- fake_organic
+- eu
+- compliance
+- '2018_848'
+- organic
+use_in_sections:
+- compliance
+- labelling
+- certifications
+- esg
+---
+
+Article 30(2) of Regulation (EU) 2018/848:
+1. NO terms (including trademarks or company names) or practices shall be used in labelling or advertising if they are liable to mislead the consumer by suggesting that a product or its ingredients comply with this Regulation when they do not.
+2. Use of terms like 'bio' or 'eco' is prohibited for any product that does not comply with the organic production rules, regardless of language.
+3. GMO PROHIBITION: Organic terms shall NOT be used for a product for which Union law requires labelling stating it contains or consists of GMOs (Art 30.4).

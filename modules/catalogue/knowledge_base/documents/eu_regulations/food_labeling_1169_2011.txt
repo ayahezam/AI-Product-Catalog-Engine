@@ -1,0 +1,21 @@
+---
+TITLE: EU Food Labeling Regulation 1169/2011
+MARKET: EU
+CATEGORY: regulation
+LANGUAGE: en
+---
+EU Regulation 1169/2011 dictates the mandatory food information to consumers (FIC) for the European market.
+Mandatory Fields: 
+1. Name of the food.
+2. List of ingredients (in descending order of weight).
+3. Allergens (highlighted in the ingredients list).
+4. Quantity of certain ingredients (QUID).
+5. Net quantity.
+6. Date of minimum durability ("Best before") or "Use by" date.
+7. Special storage conditions and/or conditions of use.
+8. Name and address of the Food Business Operator (FBO) established in the EU (the importer).
+9. Country of origin (mandatory for meat, fish, fresh produce, olive oil, honey).
+10. Nutritional declaration.
+Font Size Requirements: Minimum font size for mandatory information is 1.2mm (x-height).
+Language: Information must be in the official language(s) of the EU Member State where the product is marketed.
+Algerian Exporters: Must ensure their labels comply, or the EU importer will have to re-label the goods before retail, increasing costs.

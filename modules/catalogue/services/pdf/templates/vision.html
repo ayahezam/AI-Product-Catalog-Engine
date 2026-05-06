@@ -1,0 +1,40 @@
+<div class="vision-page">
+
+    <div class="brand-bar"></div>
+
+    <h2 class="page-title">Vision &amp; ESG Commitment</h2>
+
+    {% if company_quality_vision %}
+    <div class="section-header" style="margin-top:0;">
+        <span class="section-number">01</span>
+        <h2 class="section-title">Quality Vision</h2>
+    </div>
+    <div class="data-section">
+        <p>{{ company_quality_vision }}</p>
+    </div>
+    {% endif %}
+
+    {% if company_esg_commitments %}
+    <div class="section-header">
+        <span class="section-number">02</span>
+        <h2 class="section-title">Environmental &amp; Social Responsibility</h2>
+    </div>
+    <div class="data-section">
+        <p>{{ company_esg_commitments }}</p>
+    </div>
+    {% endif %}
+
+    {% if raw_material_origin %}
+    <div class="section-header">
+        <span class="section-number">03</span>
+        <h2 class="section-title">Supply Chain Traceability</h2>
+    </div>
+    <table class="data-table">
+        <tr><td class="label-cell">Raw Material Origin</td><td class="value-cell">{{ raw_material_origin | default_missing }}</td></tr>
+        <tr><td class="label-cell">Batch Traceability</td><td class="value-cell">{{ batch_traceability | default_missing }}</td></tr>
+        <tr><td class="label-cell">Environmental Impact</td><td class="value-cell">{{ environmental_impact | default_missing }}</td></tr>
+        <tr><td class="label-cell">Social Commitments</td><td class="value-cell">{{ social_commitments | default_missing }}</td></tr>
+    </table>
+    {% endif %}
+
+</div>

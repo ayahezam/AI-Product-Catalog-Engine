@@ -1,0 +1,112 @@
+---
+TITLE: Incoterms 2020 Overview (Part 3/3)
+CATEGORY: incoterms
+DOCUMENT_TYPE: trade_rules
+CHUNK_TYPE: conceptual_overview
+MARKET:
+- Global
+- EU
+- Gulf
+JURISDICTION: international_trade
+LANGUAGE: en
+SOURCE_TYPE: verified_source
+SOURCE_URL: https://iccwbo.org/business-solutions/incoterms-rules/incoterms-2020/
+AUTHORITY: ICC International Chamber of Commerce
+AUTHORITY_LEVEL: official_standard
+LAST_VERIFIED: '2026-04-29'
+PUBLICATION_DATE: '2020'
+REGULATION_VERSION: Incoterms 2020
+CONFIDENCE: medium
+EMBEDDING_PRIORITY: critical
+USE_IN_SECTIONS:
+- buyer_benefits
+- export_arguments
+- logistics
+- compliance_notes
+RETRIEVAL_KEYWORDS:
+- EXW
+- FOB
+- CIF
+- DAP
+- DDP
+- FCA
+- CPT
+- CIP
+- CFR
+- FAS
+- logistics
+- risk transfer
+- insurance
+- freight
+RETRIEVAL_SUMMARY: Overview of Incoterms 2020 responsibilities, transport risk transfer
+  points, insurance obligations, and recommended usage in international export logistics.
+APPLICABILITY:
+  transport_modes:
+  - sea
+  - air
+  - multimodal
+  exporter_profiles:
+  - SME
+  - enterprise
+  trade_direction:
+  - export
+  - import
+TRANSPORT_SCOPE:
+  maritime_only:
+  - FOB
+  - CFR
+  - CIF
+  - FAS
+  multimodal:
+  - FCA
+  - CPT
+  - CIP
+  - DAP
+  - DDP
+  - EXW
+TOPIC_FAMILY:
+- logistics
+- freight
+- transport_responsibility
+- insurance
+STRUCTURED_ENTITIES:
+  incoterms:
+  - EXW
+  - FOB
+  - CIF
+  - FCA
+  - DAP
+  - DDP
+  - CPT
+  - CIP
+  - CFR
+  - FAS
+  logistics_concepts:
+  - insurance
+  - risk_transfer
+  - customs_clearance
+SCORING_HINTS:
+- Flag EXW usage for inexperienced exporters
+- Verify insurance coverage for CIF/CIP shipments
+- Prefer FCA over FOB for containerized freight
+VALIDATION_RULES:
+- rule_id: INCOTERM-EXW-SME-RISK
+  rule_type: risk_warning
+  condition:
+    incoterm: EXW
+    exporter_profile: SME
+  severity: warning
+  score_impact: -10
+  message: EXW may expose SMEs to export clearance, customs, and logistics coordination
+    risks.
+- rule_id: CIF-INSURANCE-CHECK
+  rule_type: recommendation
+  condition:
+    incoterm: CIF
+    insurance_coverage: missing
+  severity: warning
+  score_impact: -5
+  message: CIF shipment should specify insurance coverage.
+---
+
+Use Case: High-value goods, multimodal. Better insurance than CIF.\nMarkets Preferring: Europe, USA for manufactured goods\nCompliance Flags: Incoterms 2020 upgraded CIP insurance to Clauses A (all risks) — higher than CIF\n\nSection CFR - Cost and Freight\nSeller Obligations: Pay freight to destination port. No insurance obligation.\nBuyer Obligations: Risk from loading at origin. Must arrange own insurance.\nRisk Transfer Point: When goods loaded at origin port\nCost Transfer Point: Destination port (freight paid by seller)\nTypical Use Case: Sea freight, bulk commodities, when buyer prefers to arrange own insurance.\nMarkets Preferring: Asia, Africa, commodity trade\nCompliance Flags: Only for sea transport, No insurance — buyer risk if goods damaged during voyage\n\nSection FAS - Free Alongside Ship\nSeller Obligations: Place goods alongside vessel at named port. Export clearance included.\nBuyer Obligations: All loading, freight, insurance, import costs from alongside ship onward.\nRisk Transfer Point: Alongside the vessel at origin port\nCost Transfer Point: Same as risk\nTypical Use Case: Bulk cargo, heavy machinery — when loading is buyer's specialty.\nMarkets Preferring: Bulk commodity trade, heavy equipment\nCompliance Flags: Only for sea/inland waterway, Rarely used in Algerian SME context\n

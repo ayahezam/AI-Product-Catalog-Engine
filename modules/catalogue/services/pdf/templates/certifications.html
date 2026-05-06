@@ -1,0 +1,54 @@
+<div class="certifications-page">
+
+    <div class="brand-bar"></div>
+
+    <h2 class="page-title">Certifications &amp; Standards</h2>
+
+    {% if certifications %}
+    <table class="cert-table">
+        <thead>
+            <tr>
+                <th>Certification</th>
+                <th>Certifying Body</th>
+                <th>Status</th>
+                <th>Valid Until</th>
+                <th>Verification</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cert in certifications %}
+            <tr>
+                <td style="font-weight:500;">{{ cert.name }}</td>
+                <td>{{ cert.certifying_body }}</td>
+                <td>{{ cert.status }}</td>
+                <td>{{ cert.valid_until }}</td>
+                <td>
+                    {% if cert.verified %}
+                        <span class="badge-verified">✓ Verified</span>
+                    {% else %}
+                        <span class="badge-unverified">⚠ Unverified</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="data-needed">
+        No certifications have been provided for this catalogue.
+    </div>
+    {% endif %}
+
+    {% if compliance_flags %}
+    <div class="section-header">
+        <span class="section-number">—</span>
+        <h2 class="section-title">Compliance Advisory Flags</h2>
+    </div>
+    <div style="margin-top:8px;">
+        {% for flag in compliance_flags %}
+        <div class="flag-item" style="font-size:8.5pt;margin-bottom:6px;">{{ flag }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>

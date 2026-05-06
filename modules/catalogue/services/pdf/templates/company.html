@@ -1,0 +1,59 @@
+<div class="company-page">
+
+    <div class="brand-bar"></div>
+
+    <h2 class="page-title">Company Profile</h2>
+
+    {% if company_tagline %}
+    <div style="font-family:var(--font-display);font-size:11pt;font-style:italic;color:var(--text-secondary);border-left:3px solid var(--gold);padding-left:14px;margin-bottom:24px;">
+        "{{ company_tagline }}"
+    </div>
+    {% endif %}
+
+    <table class="data-table">
+        <tr><td class="label-cell">Company</td><td class="value-cell">{{ company_name | default_missing }}</td></tr>
+        <tr><td class="label-cell">Country</td><td class="value-cell">{{ company_country | default("Algeria") }} 🇩🇿</td></tr>
+        <tr><td class="label-cell">Years of Export</td><td class="value-cell">{{ company_export_years | default_missing }}</td></tr>
+        <tr><td class="label-cell">Markets Served</td><td class="value-cell">{% if company_served_markets %}{{ company_served_markets | join(', ') }}{% else %}<span class="missing">Not specified</span>{% endif %}</td></tr>
+        <tr><td class="label-cell">Main Activity</td><td class="value-cell">{{ company_main_activity | default_missing }}</td></tr>
+    </table>
+
+    <div class="section-header">
+        <span class="section-number">01</span>
+        <h2 class="section-title">Company Overview</h2>
+    </div>
+    <div class="data-section">
+        <p>{{ company_history | default_missing }}</p>
+    </div>
+
+    {% if company_industrial_capacity %}
+    <div class="section-header">
+        <span class="section-number">02</span>
+        <h2 class="section-title">Industrial Capacity</h2>
+    </div>
+    <div class="data-section">
+        <p>{{ company_industrial_capacity }}</p>
+    </div>
+    {% endif %}
+
+    {% if company_quality_vision %}
+    <div class="section-header">
+        <span class="section-number">03</span>
+        <h2 class="section-title">Quality Vision</h2>
+    </div>
+    <div class="data-section">
+        <p>{{ company_quality_vision }}</p>
+    </div>
+    {% endif %}
+
+    {% if company_esg_commitments %}
+    <div class="section-header">
+        <span class="section-number">04</span>
+        <h2 class="section-title">ESG Commitments</h2>
+    </div>
+    <div class="data-section">
+        <p>{{ company_esg_commitments }}</p>
+    </div>
+    {% endif %}
+
+</div>

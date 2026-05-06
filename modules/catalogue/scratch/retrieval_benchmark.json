@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-05-01",
+  "benchmarks": [
+    {
+      "id": "EU-LAB-01",
+      "query": "mandatory information required on EU food labels",
+      "expected_authority": "European Parliament and Council",
+      "expected_category": "eu_regulations",
+      "min_relevance": 0.7
+    },
+    {
+      "id": "GULF-LAB-01",
+      "query": "Arabic labeling requirements for Saudi Arabia food imports",
+      "expected_category": "gulf_requirements",
+      "min_relevance": 0.7
+    },
+    {
+      "id": "ISO-22000-01",
+      "query": "scope of ISO 22000 food safety management",
+      "expected_category": "certifications",
+      "min_relevance": 0.7
+    },
+    {
+      "id": "INCO-FOB-01",
+      "query": "FOB vs FCA container risk transfer",
+      "expected_category": "incoterms",
+      "min_relevance": 0.7
+    }
+  ],
+  "results": []
+}

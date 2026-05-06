@@ -1,0 +1,63 @@
+---
+chunk_id: CAT04-ARABIC-LABEL
+title: "Arabic Language Labeling \u2014 Mandatory for Gulf Markets"
+category: gulf_market_requirements
+document_type: market_requirement
+chunk_type: regulatory_requirement
+market: gulf
+jurisdiction: gulf_region
+language: en
+source_type: official_extract
+source_url: https://gso.org.sa
+authority: GSO 9/2007 (Gulf Standards Organization)
+authority_level: official_regulator
+publication_date: '2023-01-01'
+last_verified: '2024-05-01'
+status: active
+confidence: high
+source_trust_level: official_regulator
+embedding_priority: critical
+retrieval_summary: "All food products sold in GCC countries (Saudi Arabia, UAE, Kuwait,\
+  \ Qatar, Bahrain, Oman) must have labels in Arabic. This is a hard legal requirement\
+  \ \u2014 products without Arabic labels are rejected at port."
+retrieval_keywords:
+- arabic
+- language
+- labeling
+- "\u2014"
+- mandatory
+- for
+- gulf
+- markets
+- gulf
+- compliance
+- gulf_region
+use_in_sections:
+- compliance
+- logistics
+- commercial_description
+---
+
+Standard/Authority: GSO 9/2007 (Gulf Standards Organization)
+
+All food products sold in GCC countries (Saudi Arabia, UAE, Kuwait, Qatar, Bahrain, Oman) must have labels in Arabic. This is a hard legal requirement — products without Arabic labels are rejected at port.
+
+MANDATORY ARABIC ELEMENTS:
+- Product name in Arabic
+- List of ingredients in Arabic
+- Net quantity
+- Production/Expiry dates
+- Country of origin
+- Importer address
+- Storage instructions
+- Halal statement
+
+COMMON MISTAKES:
+- Label only in FR/EN
+- Arabic sticker pasted over
+- Missing importer info
+- Wrong date format DD/MM/YYYY
+
+SCORING HINTS:
+Verify Arabic labeling capability for Gulf market.
+

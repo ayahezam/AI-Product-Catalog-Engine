@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ExportConnect — Premium PDF Mockup V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F2B4C;
+  --navy-mid: #1A3F6B;
+  --gold: #B8860B;
+  --gold-light: #F5ECD7;
+  --green: #1B7A3D;
+  --green-light: #E6F4EA;
+  --orange: #C2620A;
+  --orange-light: #FDF0E2;
+  --text-primary: #1A1A2E;
+  --text-secondary: #4A4A5A;
+  --text-muted: #7A7A8A;
+  --border: #D4D4DC;
+  --border-light: #EAEAF0;
+  --bg-subtle: #F7F7FA;
+  --white: #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #C8CCD4;
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+  font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  background: var(--white);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ═══ TOP BRAND BAR ═══ */
+.brand-bar {
+  height: 6px;
+  background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 70%, var(--gold) 70%, var(--gold) 100%);
+}
+
+.page-inner {
+  padding: 22mm 22mm 20mm 22mm;
+}
+
+/* ═══ HEADER ROW ═══ */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+
+.header-left { flex: 1; padding-right: 24px; }
+
+.company-label {
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  margin-bottom: 6px;
+}
+
+.product-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26pt;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 4px;
+}
+
+.product-name-fr {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 11pt;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.meta-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 7.5pt;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+.meta-tag .label { color: var(--text-muted); font-weight: 400; }
+
+/* ═══ SCORE BADGE ═══ */
+.score-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3.5px solid var(--green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.score-badge .number {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22pt;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1;
+}
+.score-badge .unit {
+  font-size: 5.5pt;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-top: 1px;
+}
+
+/* ═══ DIVIDER ═══ */
+.header-divider {
+  height: 2px;
+  background: var(--navy);
+  margin: 14px 0 6px 0;
+  position: relative;
+}
+.header-divider::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 80px;
+  height: 2px;
+  background: var(--gold);
+}
+
+/* ═══ COMPLETENESS ═══ */
+.completeness {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 18px 0;
+}
+.completeness-label {
+  font-size: 7pt;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.completeness-track {
+  flex: 1;
+  height: 3px;
+  background: var(--border-light);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.completeness-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 2px;
+}
+.completeness-value {
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* ═══ TWO COLUMN ═══ */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 28px;
+}
+
+/* ═══ SECTION HEADERS ═══ */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 1.5px solid var(--navy);
+  padding-bottom: 5px;
+  margin: 22px 0 10px 0;
+}
+.sec-head:first-child { margin-top: 0; }
+.sec-num {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--gold);
+  font-family: 'Playfair Display', Georgia, serif;
+}
+.sec-title {
+  font-size: 10pt;
+  font-weight: 600;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* ═══ DATA TABLE ═══ */
+.dt {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+}
+.dt td {
+  padding: 6px 10px;
+  font-size: 8.5pt;
+  vertical-align: top;
+  line-height: 1.45;
+  border-bottom: 1px solid var(--border-light);
+}
+.dt tr:first-child td { border-top: 1px solid var(--border-light); }
+.dt .lbl {
+  color: var(--text-muted);
+  font-weight: 500;
+  width: 34%;
+  background: transparent;
+}
+.dt .val {
+  color: var(--text-primary);
+  font-weight: 400;
+}
+.dt tr:nth-child(even) { background: var(--bg-subtle); }
+
+.missing {
+  color: var(--orange);
+  font-style: italic;
+  font-size: 8pt;
+}
+
+/* ═══ BENEFIT ITEMS ═══ */
+.ben {
+  padding: 4px 0;
+  font-size: 8.5pt;
+  line-height: 1.55;
+  display: flex;
+  gap: 8px;
+  color: var(--text-primary);
+}
+.ben-icon {
+  color: var(--green);
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 10pt;
+  line-height: 1.3;
+}
+
+/* ═══ CERT TABLE ═══ */
+.cert-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+}
+.cert-tbl th {
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 5px 8px;
+  border-bottom: 1.5px solid var(--border);
+  text-align: left;
+}
+.cert-tbl td {
+  padding: 6px 8px;
+  font-size: 8pt;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+}
+.badge-v {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 7pt;
+  font-weight: 600;
+  background: var(--green-light);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+.badge-u {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 7pt;
+  font-weight: 600;
+  background: var(--orange-light);
+  color: var(--orange);
+  border: 1px solid var(--orange);
+}
+
+/* ═══ RIGHT COLUMN ═══ */
+.photo-frame {
+  width: 100%;
+  aspect-ratio: 3/4;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.photo-frame .placeholder-icon {
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--border);
+  font-size: 24pt;
+}
+.photo-caption {
+  font-size: 6.5pt;
+  color: var(--text-muted);
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 14px;
+}
+
+.sidebar-pills { margin-bottom: 14px; }
+.sidebar-pill {
+  display: block;
+  padding: 4px 10px;
+  margin-bottom: 4px;
+  border-radius: 3px;
+  font-size: 7pt;
+  font-weight: 600;
+  text-align: center;
+}
+.sidebar-pill.verified {
+  background: var(--green-light);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.sidebar-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.sidebar-card-title {
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-light);
+}
+.sidebar-card table { width: 100%; }
+.sidebar-card td {
+  font-size: 7.5pt;
+  padding: 2px 0;
+  vertical-align: top;
+}
+.sidebar-card td:first-child {
+  color: var(--text-muted);
+  width: 42%;
+  font-weight: 500;
+}
+.sidebar-card td:last-child {
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.flag-item {
+  font-size: 7pt;
+  color: var(--orange);
+  margin-bottom: 3px;
+  padding-left: 10px;
+  position: relative;
+}
+.flag-item::before {
+  content: '▲';
+  position: absolute;
+  left: 0;
+  font-size: 5pt;
+}
+
+/* ═══ COMMERCIAL BOX ═══ */
+.commercial-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.commercial-box .conf-label {
+  font-size: 6.5pt;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+/* ═══ FOOTER ═══ */
+.page-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 22mm;
+  border-top: 1px solid var(--border-light);
+  font-size: 6.5pt;
+  color: var(--text-muted);
+  text-align: center;
+  background: var(--white);
+  letter-spacing: 0.3px;
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="brand-bar"></div>
+
+  <div class="page-inner">
+
+    <!-- HEADER -->
+    <div class="header-row">
+      <div class="header-left">
+        <div class="company-label">Algerian Pure Naturals</div>
+        <h1 class="product-name">Virgin Organic<br>Coconut Oil</h1>
+        <p class="product-name-fr">Huile de Coco Vierge Bio — Pression à Froid</p>
+        <div class="meta-row">
+          <span class="meta-tag"><span class="label">SKU</span> OIL-CCO-BIO-500</span>
+          <span class="meta-tag"><span class="label">HS</span> 1513.11.00</span>
+          <span class="meta-tag">🇩🇿 Algeria — Bejaia</span>
+          <span class="meta-tag"><span class="label">500ml</span> Cold Pressed</span>
+        </div>
+      </div>
+      <div class="score-badge">
+        <span class="number">82</span>
+        <span class="unit">Score</span>
+      </div>
+    </div>
+
+    <div class="header-divider"></div>
+
+    <div class="completeness">
+      <span class="completeness-label">Data Completeness</span>
+      <div class="completeness-track">
+        <div class="completeness-fill" style="width:85%"></div>
+      </div>
+      <span class="completeness-value">85%</span>
+    </div>
+
+    <!-- TWO COLUMN -->
+    <div class="layout">
+
+      <!-- LEFT -->
+      <div>
+
+        <div class="sec-head" style="margin-top:0;">
+          <span class="sec-num">01</span>
+          <span class="sec-title">General Information</span>
+        </div>
+        <table class="dt">
+          <tr><td class="lbl">Brand</td><td class="val">Algerian Pure Naturals</td></tr>
+          <tr><td class="lbl">Product Name</td><td class="val">Virgin Organic Coconut Oil — Cold Pressed</td></tr>
+          <tr><td class="lbl">SKU / Reference</td><td class="val">OIL-CCO-BIO-500</td></tr>
+          <tr><td class="lbl">HS Code</td><td class="val">1513.11.00 — Crude coconut (copra) oil</td></tr>
+          <tr><td class="lbl">Country of Origin</td><td class="val">Algeria — Bejaia region</td></tr>
+        </table>
+
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <span class="sec-title">Commercial Description</span>
+        </div>
+        <p style="font-size:9pt;color:var(--text-primary);line-height:1.65;margin-bottom:14px;">
+          Premium cold-pressed virgin coconut oil sourced from Ecocert-certified organic farms. 
+          Suitable for food industry, cosmetics, and pharmaceutical applications. Unrefined, 
+          with no additives, preservatives, or bleaching agents. Fully compliant with EU organic 
+          regulation 2018/848 and Codex Alimentarius STAN 240-2003.
+        </p>
+
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <span class="sec-title">Technical Specifications</span>
+        </div>
+        <table class="dt">
+          <tr><td class="lbl">Composition</td><td class="val">100% pure virgin coconut oil, cold-pressed, unrefined, no additives</td></tr>
+          <tr><td class="lbl">Dimensions</td><td class="val">Bottle 72mm ⌀ × 195mm H</td></tr>
+          <tr><td class="lbl">Net Weight</td><td class="val">500ml (≈ 455g)</td></tr>
+          <tr><td class="lbl">Gross Weight</td><td class="val">≈ 620g incl. bottle + packaging</td></tr>
+          <tr><td class="lbl">Tolerances</td><td class="val"><span class="missing">Not provided</span></td></tr>
+          <tr><td class="lbl">Applicable Norms</td><td class="val">EU Reg. 1169/2011 · EU Organic 2018/848 · Codex STAN 240-2003</td></tr>
+          <tr><td class="lbl">Shelf Life</td><td class="val">24 months from production date</td></tr>
+          <tr><td class="lbl">Storage</td><td class="val">Cool, dry, away from sunlight. 15–25°C optimal.</td></tr>
+        </table>
+
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <span class="sec-title">Key Buyer Benefits</span>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="ben"><span class="ben-icon">✦</span><span>Certified organic by Ecocert SA — meets EU 2018/848 organic regulation requirements</span></div>
+          <div class="ben"><span class="ben-icon">✦</span><span>Cold-pressed extraction preserves natural MCT content, lauric acid, and aroma profile</span></div>
+          <div class="ben"><span class="ben-icon">✦</span><span>Triple-use product: food-grade, cosmetic-grade, pharmaceutical-grade in single SKU</span></div>
+          <div class="ben"><span class="ben-icon">✦</span><span>Full lot traceability from raw material receipt through production to final shipment</span></div>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <span class="sec-title">Certifications & Compliance</span>
+        </div>
+        <table class="cert-tbl">
+          <thead>
+            <tr><th>Certification</th><th>Body</th><th>Valid Until</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Organic — Agriculture Biologique</td>
+              <td>Ecocert SA</td>
+              <td>2026-12-31</td>
+              <td><span class="badge-v">✓ Verified</span></td>
+            </tr>
+            <tr>
+              <td>ISO 22000:2018</td>
+              <td>Bureau Veritas Algeria</td>
+              <td>2027-03-15</td>
+              <td><span class="badge-v">✓ Verified</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-head">
+          <span class="sec-num">06</span>
+          <span class="sec-title">Logistics & Packaging</span>
+        </div>
+        <table class="dt">
+          <tr><td class="lbl">Packaging</td><td class="val">500ml dark amber glass bottle, FR/EN label, cardboard sleeve</td></tr>
+          <tr><td class="lbl">Units / Carton</td><td class="val">12</td></tr>
+          <tr><td class="lbl">CBM / Carton</td><td class="val">0.042 m³</td></tr>
+          <tr><td class="lbl">Pallet Weight</td><td class="val">≈ 420kg gross</td></tr>
+          <tr><td class="lbl">Incoterms</td><td class="val">
+            <span class="meta-tag" style="margin:1px;">EXW</span>
+            <span class="meta-tag" style="margin:1px;">FOB</span>
+            <span class="meta-tag" style="margin:1px;">CIF</span>
+            <span class="meta-tag" style="margin:1px;">DAP</span>
+          </td></tr>
+          <tr><td class="lbl">Departure Ports</td><td class="val">Algiers · Bejaia</td></tr>
+        </table>
+
+        <div class="sec-head">
+          <span class="sec-num">07</span>
+          <span class="sec-title">Commercial Conditions</span>
+        </div>
+        <div class="commercial-box">
+          <div class="conf-label">Confidential — For qualified buyers under NDA</div>
+          <table class="dt" style="margin-bottom:0;">
+            <tr><td class="lbl">MOQ</td><td class="val">500 units</td></tr>
+            <tr><td class="lbl">Lead Time</td><td class="val">14–21 days from confirmation</td></tr>
+            <tr><td class="lbl">Price (EXW)</td><td class="val">€4.20 – €5.80 / unit</td></tr>
+            <tr><td class="lbl">Payment</td><td class="val">30% deposit, 70% against B/L</td></tr>
+          </table>
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+      <div>
+
+        <div class="photo-frame">
+          <div class="placeholder-icon">🥥</div>
+        </div>
+        <p class="photo-caption">Representative image</p>
+
+        <div class="sidebar-pills">
+          <div class="sidebar-pill verified">✓ Organic — Ecocert</div>
+          <div class="sidebar-pill verified">✓ ISO 22000:2018</div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">Product Details</div>
+          <table>
+            <tr><td>HS Code</td><td>1513.11.00</td></tr>
+            <tr><td>Origin</td><td>Algeria — Bejaia</td></tr>
+            <tr><td>Markets</td><td>EU, Gulf</td></tr>
+            <tr><td>Net Content</td><td>500ml</td></tr>
+            <tr><td>Shelf Life</td><td>24 months</td></tr>
+          </table>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">Quality</div>
+          <table>
+            <tr><td>Norms</td><td>ISO 22000:2018</td></tr>
+            <tr><td>EU Comp.</td><td>2018/848 · 1169/2011</td></tr>
+            <tr><td>Testing</td><td>Per-batch accredited lab</td></tr>
+          </table>
+        </div>
+
+        <div class="sidebar-card" style="border-color:var(--orange);background:var(--orange-light);">
+          <div class="sidebar-card-title" style="color:var(--orange);border-color:var(--orange);">Compliance Flags</div>
+          <div class="flag-item">Gulf market halal cert. pending</div>
+          <div class="flag-item">Shelf life test docs to upload</div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">Contact</div>
+          <table>
+            <tr><td>Name</td><td style="font-weight:500;">Mme. Lynda Meziani</td></tr>
+            <tr><td>Role</td><td>Export Manager</td></tr>
+            <tr><td>Email</td><td style="font-size:6.5pt;">l.meziani@algerian-pure-naturals.dz</td></tr>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <div class="page-footer">
+    ExportConnect Platform &nbsp;&bull;&nbsp; Page 3 of 8 &nbsp;&bull;&nbsp; Human review required before commercial distribution
+  </div>
+
+</div>
+
+</body>
+</html>

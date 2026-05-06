@@ -1,0 +1,22 @@
+---
+TITLE: Incoterms 2020 Overview
+MARKET: global
+CATEGORY: incoterms
+LANGUAGE: en
+---
+Incoterms (International Commercial Terms) are standardized trade rules published by the International Chamber of Commerce (ICC). The current version is Incoterms 2020. They define the responsibilities of buyers and sellers in international trade, specifically regarding who pays for what and where the risk of loss or damage transfers.
+
+For Algerian exporters, choosing the right Incoterm is critical for pricing and risk management. 
+
+The 11 Incoterms are:
+1. EXW (Ex Works): Buyer handles everything from seller's premises.
+2. FCA (Free Carrier): Seller delivers to carrier at a named place.
+3. CPT (Carriage Paid To): Seller pays transport to destination.
+4. CIP (Carriage and Insurance Paid To): Seller pays transport + insurance to destination.
+5. DAP (Delivered at Place): Seller delivers to destination, buyer clears import.
+6. DPU (Delivered at Place Unloaded): Seller delivers and unloads at destination.
+7. DDP (Delivered Duty Paid): Seller handles everything including import clearance and duties.
+8. FAS (Free Alongside Ship): Seller delivers goods alongside the vessel.
+9. FOB (Free On Board): Seller loads goods on vessel.
+10. CFR (Cost and Freight): Seller pays freight to destination port.
+11. CIF (Cost, Insurance and Freight): Seller pays freight + insurance to destination port.

@@ -1,0 +1,10 @@
+---
+TITLE: EU Organic Regulation 2018/848
+MARKET: EU
+CATEGORY: regulation
+LANGUAGE: en
+---
+EU Regulation 2018/848 establishes the rules on organic production and labeling of organic products.
+Import Requirements: For Algerian organic products entering the EU, they must comply fully with this regulation (compliance regime), as Algeria does not have an equivalency agreement with the EU.
+Documentation: Exporters must obtain a Certificate of Inspection (COI) via the TRACES NT system before the consignment leaves Algeria. The COI must be endorsed by the recognized control body (e.g., Ecocert, CCPB) operating in Algeria.
+Enforcement: Products lacking a valid COI will be stripped of their organic status at EU customs and must be sold as conventional products, or they may be rejected entirely.

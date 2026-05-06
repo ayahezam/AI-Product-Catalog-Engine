@@ -1,0 +1,29 @@
+---
+chunk_id: CAT08-ALGEX
+title: ALGEX Export Support and Procedures
+category: customs
+market: algeria
+jurisdiction: algeria
+language: en
+source_type: official_guideline
+source_trust_level: high
+embedding_priority: medium
+retrieval_summary: "ALGEX services: Market intelligence, matching, subsidies. \nProcedures:\
+  \ CACI registration, Bank account (Compte devises), Customs declaration (DAEx),\
+  \ Health cert (MADR/ONSSA)...."
+retrieval_intents:
+- compliance_validation
+- catalogue_scoring
+- cat-08
+retrieval_keywords:
+- algex
+- export_procedures
+- caci
+- madr
+- daex
+- algeria
+scoring_signals: Ensure CACI registration is stated.
+---
+
+ALGEX services: Market intelligence, matching, subsidies. 
+Procedures: CACI registration, Bank account (Compte devises), Customs declaration (DAEx), Health cert (MADR/ONSSA).

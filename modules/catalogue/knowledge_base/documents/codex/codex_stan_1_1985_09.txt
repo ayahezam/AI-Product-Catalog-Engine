@@ -1,0 +1,44 @@
+---
+chunk_id: codex_stan_1_1985_09
+title: Codex Alimentarius General Standard for Food Labelling (CODEX STAN 1-1985)
+    (Part 9/14)
+category: codex
+document_type: standard
+chunk_type: mandatory_requirement
+market: global
+language: en
+source_type: official_extract
+source_url: https://www.fao.org/fao-who-codexalimentarius/codex-texts/list-standards/en/
+authority: FAO/WHO Codex Alimentarius Commission
+authority_level: official_standard
+publication_date: 1985-01
+last_verified: 2023-11
+regulation_version: Rev. 2019
+status: active
+confidence: high
+embedding_priority: critical
+use_in_sections:
+    - commercial_description
+    - compliance
+    - buyer_benefits
+scoring_hints: Flag if EU or Gulf-targeted food product has no labelling standard
+    cited; positive signal if CODEX STAN 1-1985 or equivalent national standard is
+    referenced
+---
+
+• Acidity Regulator • Flour Treatment Agent 
+• Anticaking Agent • Foaming Agent  
+• Antifoaming Agent • Gelling Agent 
+• Antioxidant • Glazing Agent 
+• Bleaching Agent • Humectant 
+• Bulking Agent • Preservative 
+• Carbonating Agent • Propellant 
+• Colour • Raising Agent 
+• Colour Retention Agent • Sequestrant 
+• Emulsifier • Stabilizer 
+• Emulsifying Salt • Sweetener 
+• Firming Agent • Thickener 
+• Flavour Enhancer   
+
+4.2.3.4 The following class titles may be used for food additive s falling in the respective classes and appearing in lists 
+of food additives permitted generally for use in foods:

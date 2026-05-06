@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-01",
+  "forbidden_terms": [
+    "certifié bio sans certification",
+    "100% naturel certifié",
+    "certified organic",
+    "organic certified",
+    "halal certified",
+    "fair trade certified",
+    "carbon neutral",
+    "zero carbon"
+  ],
+  "controlled_allegations": {
+    "BIO": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": [
+        "Agriculture Biologique", "AB", "Ecocert",
+        "USDA Organic", "EU Organic", "Bio Suisse"
+      ]
+    },
+    "Halal": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": [
+        "IFANCA", "HMC", "MUI", "JAKIM",
+        "Halal Food Authority", "CICOPA"
+      ]
+    },
+    "Fair Trade": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": [
+        "Fairtrade International", "Fair Trade USA",
+        "World Fair Trade Organization"
+      ]
+    },
+    "ISO 9001": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": ["ISO 9001"]
+    },
+    "ISO 22000": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": ["ISO 22000"]
+    },
+    "ISO 14001": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": ["ISO 14001"]
+    },
+    "Kosher": {
+      "requires_verified_cert": true,
+      "accepted_cert_names": ["OU Kosher", "OK Kosher", "Star-K"]
+    }
+  },
+  "mandatory_fields_by_market": {
+    "EU":     ["hs_code", "regulatory_compliance_eu", "incoterms_available", "departure_ports", "composition"],
+    "Gulf":   ["incoterms_available", "departure_ports"],
+    "UK":     ["hs_code", "incoterms_available"],
+    "Africa": ["incoterms_available", "departure_ports"]
+  },
+  "scoring_weights": {
+    "certifications_verified":     30,
+    "mandatory_fields_complete":   25,
+    "description_present":         15,
+    "esg_section_present":         15,
+    "photos_present_and_suitable": 15
+  }
+}

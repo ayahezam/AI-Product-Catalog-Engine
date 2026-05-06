@@ -1,0 +1,11 @@
+---
+TITLE: DAP (Delivered At Place)
+MARKET: global
+CATEGORY: incoterms
+LANGUAGE: en
+---
+DAP (Delivered At Place) can be used for any mode of transport.
+Seller's Obligation: The seller delivers the goods when they are placed at the disposal of the buyer on the arriving means of transport ready for unloading at the named place of destination. The seller pays for transport to that destination.
+Buyer's Obligation: The buyer must unload the goods, clear them for import, and pay any import duties or taxes.
+Risk Transfer Point: Risk transfers from seller to buyer at the named destination place, before unloading.
+When to Use: DAP is highly common for Algerian exporters selling to EU buyers who want door-to-door delivery but prefer to handle their own import customs clearance due to VAT or local duty advantages.

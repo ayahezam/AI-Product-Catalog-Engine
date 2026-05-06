@@ -1,0 +1,47 @@
+---
+category: customs
+document_type: customs_classification_framework
+chunk_type: conceptual_overview
+market:
+- global
+language: en
+source_type: official_summary
+source_url: https://www.wcoomd.org
+authority: World Customs Organization
+authority_level: official_standard
+publication_date: '2022'
+last_verified: '2026-04-30'
+regulation_version: HS Nomenclature 2022
+status: draft
+confidence: medium
+embedding_priority: critical
+use_in_sections:
+- technical_specs
+- logistics
+- compliance
+retrieval_keywords:
+- hs code
+- customs
+- tariff
+- classification
+retrieval_summary: Overview of HS code structure and customs classification principles
+  used in international trade.
+chunk_id: HS_2022_CH33_COSMETICS_01
+title: HS Chapter 33 — Cosmetics and Essential Oils
+validation_rules:
+- rule_id: HS-ESSENTIAL-OILS-CHECK
+  severity: warning
+  score_impact: -5
+  message: Essential oils must specify whether pure (3301) or mixture (3302). Misclassification
+    common.
+needs_enrichment: true
+---
+
+Chapter 33 covers perfumes, cosmetics, skincare, soaps, and essential oils. Important for Algerian rose, geranium, and myrtle essential oil exports.
+
+Key Headings:
+3301: Essential oils (rose, lavender, geranium, myrtle, eucalyptus)
+3302: Mixtures of odoriferous substances for food/beverage industry
+3304: Beauty or make-up preparations, skincare
+3305: Preparations for hair
+3307: Shaving preparations, deodorants, bath preparations

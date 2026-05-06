@@ -1,0 +1,44 @@
+---
+chunk_id: codex_stan_1_1985_07
+title: Codex Alimentarius General Standard for Food Labelling (CODEX STAN 1-1985)
+    (Part 7/14)
+category: codex
+document_type: standard
+chunk_type: mandatory_requirement
+market: global
+language: en
+source_type: official_extract
+source_url: https://www.fao.org/fao-who-codexalimentarius/codex-texts/list-standards/en/
+authority: FAO/WHO Codex Alimentarius Commission
+authority_level: official_standard
+publication_date: 1985-01
+last_verified: 2023-11
+regulation_version: Rev. 2019
+status: active
+confidence: high
+embedding_priority: critical
+use_in_sections:
+    - commercial_description
+    - compliance
+    - buyer_benefits
+scoring_hints: Flag if EU or Gulf-targeted food product has no labelling standard
+    cited; positive signal if CODEX STAN 1-1985 or equivalent national standard is
+    referenced
+---
+
+4.2.1.5 Added water shall be declared in t he list of ingredients except when the water forms part of an ingredient such 
+as brine, syrup or broth used in a compound food and dec lared as such in the list of ingredients. Water or 
+other volatile ingredients evaporated in the course of manufacture need not be declared. 
+4.2.1.6 As an alternative to the general provisions of th is section, dehydrated or condensed foods which are intended 
+to be reconstituted by the addition of water only, the i ngredients may be listed in order of proportion (m/m) in 
+the reconstituted product provided that a statement su ch as "ingredients of the product when prepared in 
+accordance with the directions on the label" is included. 
+4.2.2 The presence in any food or food ingredients obtained through biotechnology of an allergen transferred from 
+any of the products listed in Section 4.2.1.4 shall be declared. 
+When it is not possible to provide adequate information on the presence of an allergen through labelling, 
+the food containing the allergen should not be marketed. 
+
+4.2.3 A specific name shall be used for i ngredients in the list of ingredients in accordance with the provisions set out 
+in Section 4.1 (Name of the Food) except that: 
+4.2.3.1 Except for those ingredient s listed in section 4.2.1.4, and unle ss a general class name would be more 
+informative, the following class names may be used:

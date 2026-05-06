@@ -1,0 +1,39 @@
+---
+chunk_id: CAT05-BRC-IFS
+title: Retailer-Specific Food Safety Standards
+category: export_certifications
+document_type: food_safety_standard
+chunk_type: certification_framework
+market: global
+jurisdiction: international
+language: en
+source_type: standard_specification
+source_url: https://iso.org
+authority: BRCGS / IFS Food
+authority_level: international_standard
+publication_date: '2020-01-01'
+last_verified: '2024-05-01'
+status: active
+confidence: high
+source_trust_level: international_standard
+embedding_priority: high
+retrieval_summary: Comprehensive safety/legality required by UK/EU supermarkets.
+retrieval_keywords:
+- retailer_specific
+- food
+- safety
+- standards
+- certification
+- standard
+- export
+use_in_sections:
+- certifications
+- compliance
+- buyer_benefits
+---
+
+Standard: BRCGS / IFS Food
+
+WHAT IT CERTIFIES:
+Comprehensive safety/legality required by UK/EU supermarkets.
+

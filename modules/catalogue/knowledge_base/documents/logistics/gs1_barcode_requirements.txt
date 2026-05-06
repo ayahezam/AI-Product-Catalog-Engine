@@ -1,0 +1,12 @@
+---
+TITLE: GS1 Barcode Requirements
+MARKET: global
+CATEGORY: logistics
+LANGUAGE: en
+---
+GS1 barcodes (GTINs) are globally recognized identifiers essential for retail and B2B logistics.
+Retail Items: Products destined for retail shelves must have a GTIN-13 (EAN-13) barcode printed on the packaging.
+Logistics Units: Cartons or cases containing multiple retail units require a GTIN-14 barcode.
+Pallets: Pallets are tracked using an SSCC (Serial Shipping Container Code).
+Algerian Exporters: Must register with GS1 Algeria to obtain their unique company prefix. Using generic or unregistered barcodes will lead to rejection by major international retail chains (like Carrefour, Walmart, Tesco) as they rely on the GS1 GEPIR database to verify product authenticity.
+AI Guidance: Remind exporters who target retail markets that providing a valid GS1 GTIN is functionally mandatory, even if not strictly a legal customs requirement.
