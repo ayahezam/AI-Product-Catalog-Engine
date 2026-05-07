@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.0-flash"
     OPENAI_API_KEY: str = ""
+    MISTRAL_API_KEY: str = ""
+    USE_PAID_API: bool = False
+    PAID_API_KEY: str = ""
+    PAID_API_PROVIDER: str = "mistral" # "mistral", "anthropic", "openai"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "mistral"
 

@@ -99,8 +99,10 @@ app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 # ── Register API routes ─────────────────────────────────────────────────
 from modules.catalogue.api.routes.generation import router as generation_router
 # from modules.catalogue.api.routes.company import router as company_router
+from modules.nlp.api.routes import router as nlp_router
 
 app.include_router(generation_router, prefix="/api/v1/catalogue", tags=["Catalogue"])
+app.include_router(nlp_router, prefix="/api/v1/nlp", tags=["NLP"])
 
 
 # ── Serve the frontend form ─────────────────────────────────────────────

@@ -7,14 +7,8 @@ import os
 import httpx
 from jinja2 import Environment, FileSystemLoader
 from langdetect import detect, LangDetectException
-from config import (
-    MISTRAL_API_KEY,
-    USE_PAID_API,
-    PAID_API_KEY,
-    PAID_API_PROVIDER,
-    GEMINI_API_KEY,
-    GROQ_API_KEY
-)
+from config import get_settings
+settings = get_settings()
 
 logger = logging.getLogger(__name__)
 
@@ -283,13 +277,13 @@ async def call_paid_api(system_prompt: str, user_prompt: str) -> str:
     Fill in the implementation block below once PAID_API_KEY is received.
     Activated by: USE_PAID_API=true, PAID_API_KEY=..., PAID_API_PROVIDER=...
     """
-    if not PAID_API_KEY or not PAID_API_PROVIDER:
+    if not settings.PAID_API_KEY or not settings.PAID_API_PROVIDER:
         raise NotImplementedError(
             "Paid API not yet configured. Set USE_PAID_API=true "
             "and PAID_API_KEY + PAID_API_PROVIDER to activate."
         )
     logger.warning(
-        f"Paid API called but not yet implemented. Provider: {PAID_API_PROVIDER}"
+        f"Paid API called but not yet implemented. Provider: {settings.PAID_API_PROVIDER}"
     )
     # ── IMPLEMENTATION BLOCK — fill in here when keys arrive ──────────────
     # if PAID_API_PROVIDER == "anthropic":
@@ -317,7 +311,7 @@ async def call_mistral(system_prompt: str, user_prompt: str) -> str:
     """
     from mistralai.client import Mistral
 
-    client = Mistral(api_key=MISTRAL_API_KEY)
+    client = Mistral(api_key=settings.MISTRAL_API_KEY)
     last_exception: Exception | None = None
 
     def _do_complete() -> str:
@@ -376,7 +370,7 @@ async def call_gemini(
     import asyncio
 
     def _do_gemini() -> str:
-        genai.configure(api_key=GEMINI_API_KEY)
+        genai.configure(api_key=settings.GEMINI_API_KEY)
         model = genai.GenerativeModel(
             model_name="gemini-2.0-flash",
             system_instruction=system_prompt
@@ -443,7 +437,7 @@ async def call_groq(
     import asyncio
 
     def _do_groq() -> str:
-        client = Groq(api_key=GROQ_API_KEY)
+        client = Groq(api_key=settings.GROQ_API_KEY)
         response = client.chat.completions.create(
             model="llama-3.3-70b-versatile",
             messages=[
@@ -588,7 +582,7 @@ async def translate_single_field(
     # 5 ── TRANSLATION ────────────────────────────────────────────────────────
     result: str
 
-    if USE_PAID_API:
+    if settings.USE_PAID_API:
         result = await call_paid_api(system_prompt, user_prompt)
     else:
         try:
