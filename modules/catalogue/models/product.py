@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, JSON, LargeBinary
 from sqlalchemy.orm import relationship
 
-from database import Base
+from models.base_model import Base
 from services.encryption import encrypt, decrypt
 from config import get_settings
 
@@ -255,6 +255,7 @@ class Product(Base):
     target_languages = Column(JSON, nullable=True)  # ["FR","EN"]
 
     # ── Exporter-provided descriptions (no LLM generation) ────────────────
+    source_language = Column(String(10), nullable=True, default="fr")
     description_fr = Column(Text, nullable=True)
     description_en = Column(Text, nullable=True)
     buyer_benefits_fr = Column(JSON, nullable=True)  # list of strings

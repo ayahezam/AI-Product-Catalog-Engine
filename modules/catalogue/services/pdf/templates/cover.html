@@ -1,47 +1,35 @@
 <div class="cover-page">
-
-    <!-- Top Brand Stripe -->
-    <div class="cover-top-stripe"></div>
-
-    <!-- Company Logo or Name -->
-    {% if company_logo_base64 %}
-        <img src="{{ company_logo_base64 }}" alt="{{ company_name }}" style="max-height: 20mm; margin-bottom: 30px; display: block;">
-    {% endif %}
-
-    <!-- Title Block -->
-    <h1 class="cover-company-name">{{ company_name }}</h1>
-    <div class="cover-subtitle">Export Product Catalogue — {{ generation_year }}</div>
-
-    {% if company_tagline %}
-    <div class="cover-tagline">"{{ company_tagline }}"</div>
-    {% endif %}
-
-    <!-- Spacer -->
-    <div style="flex:1;"></div>
-
-    <!-- Bottom Metadata -->
-    <div class="cover-meta">
-        <div class="cover-meta-row">
-            <span class="cover-meta-label">Origin</span>
-            <span class="cover-meta-value">{{ company_country | default("Algeria") }} 🇩🇿</span>
-        </div>
-        <div class="cover-meta-row">
-            <span class="cover-meta-label">Date</span>
-            <span class="cover-meta-value">{{ generation_timestamp[:10] if generation_timestamp else '' }}</span>
-        </div>
-        <div class="cover-meta-row">
-            <span class="cover-meta-label">Classification</span>
-            <span class="cover-meta-value" style="color:var(--orange);font-weight:600;">Confidential — B2B Only</span>
-        </div>
-        <div class="cover-meta-row" style="border-bottom:none;">
-            <span class="cover-meta-label">Compliance Score</span>
-            <span class="cover-meta-value" style="font-weight:700;font-size:14pt;color:var(--navy);">{{ compliance_score | default(0) }}</span>
-        </div>
+    <div class="cover-header">
+        <div class="company-name-large">{{ company_name | upper }}</div>
+        <div class="product-catalogue-label">Product<br>Catalogue</div>
     </div>
 
-    <p class="cover-disclaimer">
-        This document is confidential. Content accuracy is the responsibility of the exporter.
-        Human review required before commercial distribution.
-    </p>
+    <div class="cover-main-title">
+        EXPORT-READY SPECIFICATIONS
+        <div class="generation-year">— {{ generation_year | default('2026') }}</div>
+    </div>
 
+    {% if company_tagline %}
+    <div class="cover-tagline">"{{ company_tagline | lower }}"</div>
+    {% endif %}
+
+    <div style="flex:1;"></div>
+
+    <div class="cover-footer">
+        <div class="meta-item">
+            <span class="meta-label">ORIGIN</span>
+            <span class="meta-value">{{ company_country | default("Algeria") }} 🇩🇿</span>
+        </div>
+        <div class="meta-item">
+            <span class="meta-label">GENERATED</span>
+            <span class="meta-value">{{ generation_timestamp[:10] if generation_timestamp else '' }}</span>
+        </div>
+        <div class="meta-item-score">
+            <span class="meta-label">COMPLIANCE<br>SCORE</span>
+            <span class="meta-score-value">{{ compliance_score | default(0) }}</span>
+        </div>
+        <div class="meta-classification">
+            CLASSIFICATION <span class="confidential-text">Confidential — B2B Only</span>
+        </div>
+    </div>
 </div>

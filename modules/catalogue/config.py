@@ -6,6 +6,7 @@ No hardcoded values permitted.
 
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # ── Security ───────────────────────────────────────────────────────────
-    SECRET_KEY: str  # Required — no default
+    SECRET_KEY: str = ""  # Required in production — validated below
 
     # ── Storage ────────────────────────────────────────────────────────────
     UPLOAD_DIR: str = str((Path(__file__).parent / "uploads").resolve())
@@ -43,10 +44,17 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.0-flash"
+    GEMINI_MODEL: str = "gemini-2.0-flash-lite"
     OPENAI_API_KEY: str = ""
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "mistral"
+
+    # ── Token Budget Management ────────────────────────────────────────────
+    TOKEN_BUDGET_CONTEXT_MAX: int = 3000        # max tokens for retrieved context block
+    TOKEN_BUDGET_PRODUCT_JSON_MAX: int = 800    # max tokens for product data
+    TOKEN_BUDGET_SYSTEM_PROMPT_MAX: int = 400   # max tokens for system prompt
+    TOKEN_BUDGET_GENERATION_RESERVE: int = 1200 # reserved for LLM output
+    TOKEN_BUDGET_SAFETY_MARGIN: int = 200       # buffer
 
     # ── Encryption ────────────────────────────────────────────────────────
     FERNET_KEY: str = ""  # Optional in dev; required in production
@@ -63,7 +71,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
+        extra="ignore",
     )
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def secret_key_must_be_set(cls, v: str) -> str:
+        if not v:
+            raise ValueError(
+                "SECRET_KEY is required. Set it in your .env file."
+            )
+        return v
 
     @property
     def allowed_image_ext_list(self) -> list[str]:
@@ -84,7 +102,7 @@ def get_settings() -> Settings:
     Raises ConfigurationError with a clear message if required keys are missing.
     """
     try:
-        return Settings()  # type: ignore[call-arg]
+        return Settings()
     except Exception as exc:
         missing = []
         error_str = str(exc)

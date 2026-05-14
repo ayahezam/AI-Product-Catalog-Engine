@@ -13,7 +13,11 @@ import structlog
 from config import get_settings
 
 logger = structlog.get_logger(__name__)
-settings = get_settings()
+
+def _get_settings():
+    """Lazy-load settings so .env is fully parsed before first access."""
+    from config import get_settings as _gs
+    return _gs()
 
 class _ObjFromDict:
     def __init__(self, d):
@@ -92,12 +96,13 @@ async def _run_ai_pipeline(product_dict: dict, photo_paths: list[str]) -> dict:
     return ai_context
 
 async def run_core_pipeline(job_id: str, product_id: str, 
-                            update_job_fn, update_product_fn, load_data_fn):
+                            update_job_fn, update_product_fn, load_data_fn, load_job_fn=None):
     """
     The main generation logic.
     update_job_fn: async or sync function to update job record
     update_product_fn: async or sync function to update product record
     load_data_fn: async or sync function to load product/company
+    load_job_fn: optional async or sync function to load job
     """
     
     # helper for potentially async vs sync update functions
@@ -120,6 +125,18 @@ async def run_core_pipeline(job_id: str, product_id: str,
             product_dict, company_dict = await load_data_fn(product_id)
         else:
             product_dict, company_dict = load_data_fn(product_id)
+
+        job_dict = {}
+        if load_job_fn:
+            if asyncio.iscoroutinefunction(load_job_fn):
+                job_dict = await load_job_fn(job_id)
+            else:
+                job_dict = load_job_fn(job_id)
+        
+        # Base language: always English. Translation happens after assembly.
+        # Ensure product names are set for AI pipeline
+        if not product_dict.get("product_name_en"):
+             product_dict["product_name_en"] = product_dict.get("product_name_fr", "")
 
         # ── Normalize (ALWAYS first transformation) ──
         await _update_job(progress=5, current_step="Normalizing data")
@@ -168,18 +185,39 @@ async def run_core_pipeline(job_id: str, product_id: str,
             from services.ai.image_generator import generate_product_image
             gen_result = await generate_product_image(
                 product_name=product_dict.get("product_name_en") or product_dict.get("product_name_fr"),
-                category=product_dict.get("category", "Product"),
+                product_category=product_dict.get("category", "Product"),
                 company_id=str(product_dict.get("company_id")),
                 product_id=product_id
             )
-            primary_photo = gen_result["path"]
-            photo_is_ai_generated = gen_result["is_ai"]
-            photo_is_placeholder = not gen_result["is_ai"]
+            primary_photo = gen_result["image_path"]
+            photo_is_ai_generated = (gen_result["generation_method"] == "gemini")
+            photo_is_placeholder = (gen_result["generation_method"] == "pillow_placeholder")
             photo_paths = [primary_photo]
         else:
             primary_photo = photo_paths[0]
 
-        ai_context = await _run_ai_pipeline(product_dict, photo_paths)
+        try:
+            ai_context = await _run_ai_pipeline(product_dict, photo_paths)
+        except Exception as ai_exc:
+            logger.error(
+                "ai_pipeline_fatal",
+                error=str(ai_exc),
+                hint="Continuing with empty AI fields",
+            )
+            ai_context = {
+                "ai_commercial_description": "",
+                "ai_buyer_benefits": [],
+                "ai_export_arguments": [],
+                "ai_esg_statement": "",
+                "ai_product_name_en": product_dict.get("product_name_en", ""),
+                "ai_hs_code_suggestion": "",
+                "ai_photo_analyses": [],
+                "ai_action_log": {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "status": "failed",
+                    "error": str(ai_exc),
+                },
+            }
 
         # Compliance
         await _update_job(progress=55, current_step="Running compliance check")
@@ -271,11 +309,87 @@ async def run_core_pipeline(job_id: str, product_id: str,
 
         # Save & Finalize
         await _update_job(progress=90, current_step="Saving and finalizing")
+        settings = _get_settings()
         company_id_val = product_dict.get("company_id", "unknown")
         output_dir = Path(settings.OUTPUT_DIR) / company_id_val
         output_dir.mkdir(parents=True, exist_ok=True)
         pdf_path = output_dir / f"{product_id}.pdf"
         pdf_path.write_bytes(pdf_bytes)
+
+        # ── STEP: Multilingual PDF Generation ────────────────────────────────
+        # For each requested target language, translate assembled_data and
+        # render a separate PDF file saved as {product_id}_{lang}.pdf
+        
+        # Priority: use requested_languages from job if available, fallback to product's target_languages
+        target_languages = job_dict.get("requested_languages") or product_dict.get("target_languages") or []
+        if isinstance(target_languages, str):
+            import json as _json
+            target_languages = _json.loads(target_languages)
+
+        multilingual_pdfs: dict[str, str] = {
+            "en": str(pdf_path)
+        }  # lang_code -> path
+
+        if target_languages:
+            await _update_job(progress=82, current_step="Generating multilingual PDFs")
+            try:
+                from modules.nlp.services.translation import translate_dict as _translate_dict
+
+                # Base language: always English. Translation happens after assembly.
+                source_lang = "en"
+
+                # Build translatable payload from assembled_data
+                # Only translate text fields, skip structural/numeric keys
+                _NON_TRANSLATE = {
+                    "id", "company_id", "product_sku", "hs_code", "photo_paths",
+                    "product_photo_path", "product_photo_base64", "company_logo_base64",
+                    "photo_is_ai_generated", "photo_is_placeholder", "generation_timestamp",
+                    "generation_year", "compliance_score", "compliance_flags",
+                    "compliance_blocking_issues", "compliance_market_gaps", "compliance_passed",
+                    "cert_verification_results", "ai_photo_analyses", "ai_action_log",
+                    "completeness", "target_markets", "target_languages", "generation_status",
+                }
+                translatable_payload = {
+                    k: v for k, v in assembled_data.items()
+                    if k not in _NON_TRANSLATE and v is not None and v != ""
+                }
+
+                for lang_code in target_languages:
+                    lang_code_lower = lang_code.lower()
+                    # Skip if already the source language
+                    if lang_code_lower == source_lang:
+                        continue
+                    try:
+                        translation_result = await _translate_dict({
+                            "source_language": source_lang,
+                            "target_languages": [lang_code_lower],
+                            "payload": translatable_payload,
+                        })
+                        translated_payload = translation_result.get(
+                            lang_code_lower.upper(), {}
+                        ).get("payload", {})
+
+                        # Merge translated fields into a copy of assembled_data
+                        translated_data = dict(assembled_data)
+                        translated_data.update(translated_payload)
+
+                        # Generate PDF for this language
+                        lang_pdf_bytes = await generate_full_catalogue_pdf(
+                            company_data={k: v for k, v in translated_data.items() if k.startswith("company_")},
+                            products_data=[translated_data],
+                            overall_compliance=compliance_result,
+                        )
+                        lang_pdf_path = output_dir / f"{product_id}_{lang_code_lower}.pdf"
+                        lang_pdf_path.write_bytes(lang_pdf_bytes)
+                        multilingual_pdfs[lang_code_lower] = str(lang_pdf_path)
+                        logger.info("multilingual_pdf_saved", lang=lang_code_lower,
+                                    path=str(lang_pdf_path))
+                    except Exception as lang_exc:
+                        logger.error("multilingual_pdf_failed", lang=lang_code_lower,
+                                     error=str(lang_exc))
+            except Exception as trans_exc:
+                logger.error("translation_step_failed", error=str(trans_exc))
+                # Non-fatal: continue without translated PDFs
 
         await _update_product(
             compliance_score=compliance_result["score"],
@@ -297,6 +411,7 @@ async def run_core_pipeline(job_id: str, product_id: str,
             progress=100,
             current_step="Completed",
             result_path=str(pdf_path),
+            multilingual_paths=json.dumps(multilingual_pdfs),
             completed_at=datetime.now(timezone.utc).isoformat(),
         )
 

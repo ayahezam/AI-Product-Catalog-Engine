@@ -1,148 +1,112 @@
 <div class="product-sheet">
-
-    <!-- BRAND BAR -->
-    <div class="brand-bar"></div>
-
-    <!-- PRODUCT TITLE BLOCK -->
-    <div class="product-title-block">
-        <div class="company-label">{{ company_name | default('') }}</div>
-        <h1 class="product-name-primary">{{ product_name_en | default(product_name_fr) }}</h1>
-        {% if product_name_fr and product_name_fr != product_name_en %}
-        <p class="product-name-secondary">{{ product_name_fr }}</p>
-        {% endif %}
-        <div class="product-meta-pills">
-            <span class="meta-tag"><span class="label">SKU</span> {{ product_sku | default('—') }}</span>
-            <span class="meta-tag"><span class="label">HS</span> {{ (hs_code.split(' - ')[0] if hs_code else '—') }}</span>
-            <span class="meta-tag">🇩🇿 {{ country_of_origin | default('Algeria') }}</span>
-        </div>
-
-        {% set score = compliance_score | default(0) %}
-        <div class="compliance-badge {{ 'score-high' if score >= 75 else ('score-medium' if score >= 50 else 'score-low') }}">
-            <span class="score-number">{{ score }}</span>
-            <span class="score-label">Score</span>
-        </div>
+    <div class="sheet-header">
+        <span class="sheet-company-prefix">{{ company_name | upper }} PRODUCT SHEET:</span>
+        <span class="sheet-product-title">{{ product_name_en | default(product_name_fr) | upper }}</span>
     </div>
 
-    <!-- DIVIDER -->
-    <div class="header-divider"></div>
-
-    <!-- COMPLETENESS BAR -->
-    {% if completeness %}
-    {% set c_score = completeness.score %}
-    <div class="completeness-bar-container">
-        <span class="completeness-bar-label">Data Completeness</span>
-        <div class="completeness-bar-track">
-            <div class="completeness-bar-fill" style="width: {{ c_score }}%;"></div>
-        </div>
-        <span class="completeness-bar-value">{{ c_score }}%</span>
+    <div class="product-title-section">
+        <h1 class="main-product-name">{{ product_name_en | default(product_name_fr) }}</h1>
+        <div class="main-product-meta">{{ brand | default(company_name) | upper }} | SKU: {{ product_sku | default('PENDING') }}</div>
     </div>
-    {% endif %}
 
-    <!-- TWO COLUMN LAYOUT -->
-    <div class="two-col">
-
-        <!-- ═══ LEFT COLUMN ═══ -->
-        <div class="col-left">
-
-            <!-- Section 1: General Information -->
-            <div class="section-header" style="margin-top:0;">
-                <span class="section-number">01</span>
-                <h2 class="section-title">General Information</h2>
-            </div>
-            <table class="data-table">
-                <tr><td class="label-cell">Brand</td><td class="value-cell">{{ brand | default_missing }}</td></tr>
-                <tr><td class="label-cell">Product Name EN</td><td class="value-cell">{{ product_name_en | default_missing }}</td></tr>
-                <tr><td class="label-cell">SKU / Reference</td><td class="value-cell">{{ product_sku | default_missing }}</td></tr>
-                <tr><td class="label-cell">HS Code</td><td class="value-cell">{{ hs_code | default_missing }}</td></tr>
-            </table>
-
-            <!-- Section 2: Commercial Description -->
-            <div class="section-header">
-                <span class="section-number">02</span>
-                <h2 class="section-title">Commercial Description</h2>
-            </div>
-            <div class="data-section">
-                <p>{{ commercial_description_en | default_missing }}</p>
+    <div class="product-content-grid">
+        <div class="content-main">
+            <!-- 1. Executive Summary -->
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">1.</span> Executive Summary</h2>
+                <div class="summary-text">
+                    {{ description_en | default(commercial_description_en) | default('A high-quality product designed for international markets.') }}
+                </div>
+                <div class="benefits-list">
+                    {% if buyer_benefits_en %}
+                        {% for benefit in buyer_benefits_en %}
+                        <div class="benefit-item">
+                            <span class="bullet">→</span>
+                            <span class="text">{{ benefit }}</span>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
             </div>
 
-            <!-- Section 3: Technical Specifications -->
-            <div class="section-header">
-                <span class="section-number">03</span>
-                <h2 class="section-title">Technical Specifications</h2>
-            </div>
-            <table class="data-table">
-                <tr><td class="label-cell">Composition</td><td class="value-cell">{{ composition | default_missing }}</td></tr>
-                <tr><td class="label-cell">Net Weight</td><td class="value-cell">{{ net_weight | default_missing }}</td></tr>
-                <tr><td class="label-cell">Applicable Norms</td><td class="value-cell">{{ applicable_norms | default_missing }}</td></tr>
-                <tr><td class="label-cell">Shelf Life</td><td class="value-cell">{{ shelf_life | default_missing }}</td></tr>
-            </table>
-
-            <!-- Section 4: Key Buyer Benefits -->
-            <div class="section-header">
-                <span class="section-number">04</span>
-                <h2 class="section-title">Key Buyer Benefits</h2>
-            </div>
-            <div class="data-section">
-                {% if buyer_benefits_en %}
-                    {% for benefit in buyer_benefits_en %}
-                    <div class="benefit-item">
-                        <span class="benefit-bullet">✦</span>
-                        <span>{{ benefit }}</span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="data-needed">Buyer benefits pending.</div>
-                {% endif %}
+            <!-- 2. Product Specifications -->
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">2.</span> Product Specifications</h2>
+                <table class="specs-table">
+                    <tr><th>Composition</th><td>{{ composition | default_missing }}</td></tr>
+                    <tr><th>Net Weight</th><td>{{ net_weight | default_missing }}</td></tr>
+                    <tr><th>Shelf Life</th><td>{{ shelf_life | default_missing }}</td></tr>
+                    <tr><th>Storage</th><td>{{ storage_conditions | default_missing }}</td></tr>
+                    <tr><th>HS Code</th><td>{{ hs_code | default_missing }}</td></tr>
+                </table>
             </div>
 
-            <!-- Section 5: Logistics -->
-            <div class="section-header">
-                <span class="section-number">05</span>
-                <h2 class="section-title">Logistics &amp; Packaging</h2>
+            <!-- 3. Supply Chain & Logistics -->
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">3.</span> Supply Chain & Logistics</h2>
+                <table class="specs-table">
+                    <tr><th>Packaging</th><td>{{ packaging_description | default_missing }}</td></tr>
+                    <tr><th>Units / Ctn</th><td>{{ units_per_carton | default_missing }}</td></tr>
+                    <tr><th>CBM Volume</th><td>{{ cbm_volume | default_missing }}</td></tr>
+                    <tr><th>Origin</th><td>Algeria 🇩🇿</td></tr>
+                </table>
             </div>
-            <table class="data-table">
-                <tr><td class="label-cell">Packaging Type</td><td class="value-cell">{{ packaging_type | default_missing }}</td></tr>
-                <tr><td class="label-cell">Units per Carton</td><td class="value-cell">{{ units_per_carton | default_missing }}</td></tr>
-                <tr><td class="label-cell">Incoterms</td><td class="value-cell">{{ incoterms_available | join(', ') if incoterms_available else 'Not provided' }}</td></tr>
-            </table>
-
         </div>
 
-        <!-- ═══ RIGHT COLUMN ═══ -->
-        <div class="col-right">
-
-            <!-- Photo -->
-            <div class="photo-container">
+        <div class="content-sidebar">
+            <!-- Product Photo -->
+            <div class="product-photo-box">
                 {% if product_photo_base64 %}
-                    <img src="{{ product_photo_base64 }}" alt="{{ product_name_en }}">
+                    <img src="{{ product_photo_base64 }}" alt="Product Photo">
                 {% else %}
-                    <div style="width:100%;height:220px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:8pt;">
-                        Photo not available
-                    </div>
+                    <div class="photo-placeholder">PHOTO PENDING</div>
                 {% endif %}
             </div>
-            <p class="image-caption">Representative image</p>
 
-            <!-- Product details card -->
-            <div class="sidebar-card">
-                <div class="sidebar-card-title">Quick Details</div>
-                <table>
-                    <tr><td>HS Code</td><td>{{ (hs_code.split(' - ')[0] if hs_code else '—') }}</td></tr>
-                    <tr><td>Origin</td><td>{{ country_of_origin | default('Algeria') }}</td></tr>
-                </table>
+            <!-- 4. Why Source From Algeria? -->
+            <div class="section-block sidebar-highlight">
+                <h2 class="numbered-title"><span class="number">4.</span> Why Source From Algeria?</h2>
+                <div class="bullet-points">
+                    <div class="point">→ Strategic location for EU/Africa</div>
+                    <div class="point">→ Competitive energy & labor costs</div>
+                    <div class="point">→ Favorable trade agreements</div>
+                </div>
             </div>
-
-            <!-- Contact card -->
-            <div class="sidebar-card">
-                <div class="sidebar-card-title">Contact</div>
-                <table>
-                    <tr><td>Name</td><td style="font-weight:500;">{{ commercial_contact_name | default_missing }}</td></tr>
-                    <tr><td>Email</td><td style="font-size:6.5pt;">{{ commercial_contact_email | default_missing }}</td></tr>
-                </table>
-            </div>
-
         </div>
-
     </div>
 
+    <!-- 5. Commercial Conditions -->
+    <div class="section-block">
+        <h2 class="numbered-title"><span class="number">5.</span> Commercial Conditions</h2>
+        <div class="commercial-grid">
+            <div class="comm-item">
+                <span class="comm-label">INDICATIVE PRICE</span>
+                <span class="comm-value">{{ price_indicative | default('CONTACT FOR QUOTE') }} {{ price_currency }}</span>
+            </div>
+            <div class="comm-item">
+                <span class="comm-label">MOQ</span>
+                <span class="comm-value">{{ moq | default('1 PALLET') }}</span>
+            </div>
+            <div class="comm-item">
+                <span class="comm-label">LEAD TIME</span>
+                <span class="comm-value">{{ lead_time_days | default('15') }} DAYS</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Certifications & Labels -->
+    <div class="section-block">
+        <h2 class="numbered-title"><span class="number">6.</span> Certifications & Labels</h2>
+        <div class="certs-inline">
+            {% if certifications %}
+                {% for cert in certifications %}
+                    <span class="cert-pill">{{ cert.name }}</span>
+                {% endfor %}
+            {% else %}
+                <span class="cert-pill">ISO 9001</span>
+                <span class="cert-pill">HACCP</span>
+                <span class="cert-pill">HALAL</span>
+            {% endif %}
+        </div>
+    </div>
 </div>

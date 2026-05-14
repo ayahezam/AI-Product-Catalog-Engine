@@ -17,10 +17,9 @@ import re
 from pathlib import Path
 from collections import Counter
 from datetime import datetime, timezone
+from typing import Any
 
 import frontmatter
-import chromadb
-from chromadb.utils import embedding_functions
 import structlog
 
 from config import get_settings
@@ -32,17 +31,72 @@ COLLECTION_NAME = "export_knowledge"
 # Minimum relevance score (below this, results are discarded)
 MIN_RELEVANCE_SCORE = 0.3
 
+_OTEL_WARNED = False
+_chroma_bundle: tuple[Any, Any] | None = None
+_chroma_import_error: str | None = None
 
-def get_chroma_client() -> chromadb.ClientAPI:
+_OTEL_PIP_HINT = (
+    "pip install 'opentelemetry-api==1.41.1' 'opentelemetry-sdk==1.41.1' "
+    "'opentelemetry-semantic-conventions==0.62b1'"
+)
+
+
+def _warn_if_opentelemetry_incompatible() -> None:
+    """ChromaDB expects a recent opentelemetry-api (context recursion guard)."""
+    global _OTEL_WARNED
+    if _OTEL_WARNED:
+        return
+    _OTEL_WARNED = True
+    try:
+        from opentelemetry.context import _ON_EMIT_RECURSION_COUNT_KEY  # noqa: F401
+    except ImportError as exc:
+        logger.error(
+            "opentelemetry_incompatible_chromadb_rag",
+            error=str(exc),
+            fix_cmd=_OTEL_PIP_HINT,
+        )
+
+
+def _ensure_chromadb_loaded() -> tuple[Any, Any]:
+    """Lazy-import ChromaDB so a bad OTEL stack fails with a clear message."""
+    global _chroma_bundle, _chroma_import_error
+    _warn_if_opentelemetry_incompatible()
+    if _chroma_bundle is not None:
+        return _chroma_bundle
+    if _chroma_import_error is not None:
+        raise RuntimeError(_chroma_import_error)
+    try:
+        import chromadb as _chromadb
+        from chromadb.utils import embedding_functions as _embedding_functions
+    except Exception as exc:
+        _chroma_import_error = (
+            f"ChromaDB could not be loaded ({exc!r}). "
+            f"If you see OpenTelemetry errors, run: {_OTEL_PIP_HINT}"
+        )
+        logger.error("chromadb_import_failed", error=str(exc))
+        raise RuntimeError(_chroma_import_error) from exc
+    _chroma_bundle = (_chromadb, _embedding_functions)
+    return _chroma_bundle
+
+
+def get_chroma_client() -> Any:
     """Initialize or retrieve the ChromaDB client pointing to persistent storage."""
+    chromadb, _ = _ensure_chromadb_loaded()
     settings = get_settings()
     persist_dir = settings.CHROMA_PERSIST_DIR
     os.makedirs(persist_dir, exist_ok=True)
-    return chromadb.PersistentClient(path=str(persist_dir))
+    try:
+        return chromadb.PersistentClient(path=str(persist_dir))
+    except Exception as exc:
+        logger.error("chromadb_persistent_client_failed", error=str(exc))
+        raise RuntimeError(
+            f"ChromaDB PersistentClient failed ({exc!r}). Try: {_OTEL_PIP_HINT}"
+        ) from exc
 
 
 def get_embedding_function(model_name: str | None = None):
     """Retrieve the sentence-transformers embedding function."""
+    _, embedding_functions = _ensure_chromadb_loaded()
     settings = get_settings()
     model = model_name or settings.EMBEDDING_MODEL
     return embedding_functions.SentenceTransformerEmbeddingFunction(

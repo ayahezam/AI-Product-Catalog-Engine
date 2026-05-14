@@ -301,59 +301,44 @@ async def call_paid_api(system_prompt: str, user_prompt: str) -> str:
 
 async def call_mistral(system_prompt: str, user_prompt: str) -> str:
     """
-    Call Mistral Small via the mistralai 2.x SDK with exponential-backoff retry.
-    Retries up to 3 times on HTTP 429 (rate limit) or 503 (service unavailable).
-    Waits 2^attempt seconds between retries: 2s, 4s, 8s.
-
-    The synchronous client.chat.complete() is wrapped in asyncio.to_thread()
-    so it does not block the async event loop.
-    httpx.HTTPStatusError is the actual exception raised by the SDK on HTTP errors.
+    Call Mistral via raw HTTP request to bypass SDK version issues.
     """
-    from mistralai.client import Mistral
-
-    client = Mistral(api_key=settings.MISTRAL_API_KEY)
-    last_exception: Exception | None = None
-
-    def _do_complete() -> str:
-        response = client.chat.complete(
-            model="mistral-small-latest",
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user",   "content": user_prompt},
-            ],
-            temperature=0.1,
-            max_tokens=1024,
-        )
-        return response.choices[0].message.content.strip()
-
+    import httpx
+    
+    url = "https://api.mistral.ai/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {settings.MISTRAL_API_KEY}",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "model": "mistral-small-latest",
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user",   "content": user_prompt}
+        ],
+        "temperature": 0.1,
+        "max_tokens": 1024
+    }
+    
+    last_exception = None
     for attempt in range(3):
         try:
-            return await asyncio.to_thread(_do_complete)
-
-        except httpx.HTTPStatusError as e:
-            # httpx.HTTPStatusError is what the SDK raises on HTTP 4xx/5xx
-            status = e.response.status_code
+            async with httpx.AsyncClient() as client:
+                response = await client.post(url, headers=headers, json=payload, timeout=30)
+                response.raise_for_status()
+                data = response.json()
+                return data["choices"][0]["message"]["content"].strip()
+        except Exception as e:
+            last_exception = e
+            status = getattr(e.response, "status_code", 0) if hasattr(e, "response") else 0
             if status in (429, 503):
-                wait = 2 ** (attempt + 1)   # 2s, 4s, 8s
-                logger.warning(
-                    f"Mistral HTTP {status} on attempt {attempt + 1}/3. "
-                    f"Retrying in {wait}s."
-                )
-                last_exception = e
+                wait = 2 ** (attempt + 1)
+                logger.warning(f"Mistral retry {attempt+1}/3 after {status} error. Waiting {wait}s.")
                 await asyncio.sleep(wait)
             else:
-                # Non-retryable HTTP error — fail immediately
-                logger.error(f"Mistral non-retryable HTTP error (status={status}): {e}")
+                logger.error(f"Mistral non-retryable error: {e}")
                 raise
-
-        except Exception as e:
-            # Unexpected error — fail immediately
-            logger.error(f"Mistral unexpected error: {e}")
-            raise
-
-    logger.error(
-        f"Mistral failed after 3 attempts. Last error: {last_exception}"
-    )
+    
     raise last_exception
 
 
@@ -363,19 +348,24 @@ async def call_gemini(
 ) -> str:
     """
     Gemini 2.0 Flash translation client.
-    Secondary free-tier API, used when Mistral fails.
+    Uses the new google-genai SDK (v2.0).
     """
-    import google.generativeai as genai
-    from google.api_core import exceptions as google_exceptions
+    from google import genai
+    from google.genai import types
     import asyncio
 
     def _do_gemini() -> str:
-        genai.configure(api_key=settings.GEMINI_API_KEY)
-        model = genai.GenerativeModel(
-            model_name="gemini-2.0-flash",
-            system_instruction=system_prompt
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        # Use system_instruction in the model config
+        config = types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            temperature=0.1
         )
-        response = model.generate_content(user_prompt)
+        response = client.models.generate_content(
+            model=settings.GEMINI_MODEL or "gemini-2.0-flash",
+            contents=user_prompt,
+            config=config
+        )
         return response.text.strip()
 
     last_exception: Exception | None = None
@@ -384,17 +374,18 @@ async def call_gemini(
         try:
             return await asyncio.to_thread(_do_gemini)
 
-        except (
-            google_exceptions.ResourceExhausted,
-            google_exceptions.ServiceUnavailable
-        ) as e:
-            wait = 2 ** (attempt + 1)
-            logger.warning(
-                f"Gemini quota/unavailable error on attempt "
-                f"{attempt + 1}/3. Retrying in {wait}s. Error: {e}"
-            )
-            last_exception = e
-            await asyncio.sleep(wait)
+        except Exception as e:
+            # Catch all exceptions for now to allow fallback chain to proceed
+            # but log if it's a quota issue
+            error_str = str(e)
+            if "429" in error_str or "RESOURCE_EXHAUSTED" in error_str:
+                wait = 2 ** (attempt + 1)
+                logger.warning(
+                    f"Gemini quota/unavailable error on attempt "
+                    f"{attempt + 1}/3. Retrying in {wait}s. Error: {e}"
+                )
+                last_exception = e
+                await asyncio.sleep(wait)
 
         except httpx.HTTPStatusError as e:
             status = e.response.status_code

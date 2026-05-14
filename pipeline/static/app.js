@@ -38,10 +38,19 @@ fileInput.addEventListener('change', () => {
   fileInput.value = '';
 });
 
+function isAllowedImageFile(file) {
+  const t = (file.type || "").toLowerCase();
+  if (t === "image/jpeg" || t === "image/jpg" || t === "image/png") return true;
+  if (t === "" || t === "application/octet-stream") {
+    const n = (file.name || "").toLowerCase();
+    return /\.(jpe?g|png)$/i.test(n);
+  }
+  return false;
+}
+
 function addFiles(files) {
-  const allowed = ['image/jpeg', 'image/png'];
   files.forEach(f => {
-    if (!allowed.includes(f.type)) {
+    if (!isAllowedImageFile(f)) {
       showStatus(`${f.name}: unsupported type (use JPG or PNG).`, 'warn');
       return;
     }

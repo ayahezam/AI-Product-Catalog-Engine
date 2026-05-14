@@ -70,6 +70,20 @@ def _load_data(product_id: str):
     sync_engine.dispose()
     return p_dict, c_dict
 
+def _load_job(job_id: str):
+    from sqlalchemy import create_engine as _ce
+    from sqlalchemy.orm import Session
+    from models.generation_job import GenerationJob
+    db_url = settings.DATABASE_URL
+    sync_url = db_url.replace("sqlite+aiosqlite", "sqlite").replace("postgresql+asyncpg", "postgresql+psycopg2")
+    sync_engine = _ce(sync_url)
+    with Session(sync_engine) as session:
+        job = session.query(GenerationJob).filter(GenerationJob.id == job_id).first()
+        if not job: return {}
+        j_dict = {c.name: getattr(job, c.name) for c in job.__table__.columns}
+    sync_engine.dispose()
+    return j_dict
+
 @celery_app.task(bind=True, max_retries=3)
 def generate_catalogue_task(self, job_id: str, product_id: str):
     try:
@@ -78,7 +92,8 @@ def generate_catalogue_task(self, job_id: str, product_id: str):
             product_id=product_id,
             update_job_fn=_update_job,
             update_product_fn=_update_product,
-            load_data_fn=_load_data
+            load_data_fn=_load_data,
+            load_job_fn=_load_job
         ))
     except Exception as exc:
         tb = traceback.format_exc()

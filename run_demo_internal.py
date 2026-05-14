@@ -1,17 +1,21 @@
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent / "modules" / "catalogue"))
-
 import asyncio
 from fastapi.testclient import TestClient
 from main import app
 
-client = TestClient(app)
-
-print("Making request to /api/v1/catalogue/demo/coconut-oil")
-response = client.get("/api/v1/catalogue/demo/coconut-oil")
-print(f"Status: {response.status_code}")
-print(f"Body: {response.json()}")
+with TestClient(app) as client:
+    print("Registered routes:")
+    for route in app.routes:
+        print(f"  {route.path}")
+        
+    print("\nMaking request to /api/v1/catalogue/demo/coconut-oil")
+    response = client.get("/api/v1/catalogue/demo/coconut-oil")
+    print(f"Status: {response.status_code}")
+    if response.status_code != 200:
+        print(f"Error Body: {response.text}")
+    else:
+        print(f"Body: {response.json()}")
 
 job_id = response.json().get("job_id")
 

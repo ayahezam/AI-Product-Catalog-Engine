@@ -17,17 +17,17 @@
     <path d="M9 9h6M9 12h6M9 15h4"/>
   </svg>
   <h1>AI Product Data Sheet Generator</h1>
-  <span class="tag">OCR → Regex → Rules → Gemini → JSON</span>
+  <span class="tag">OCR &rarr; Regex &rarr; Rules &rarr; Gemini &rarr; JSON</span>
 </header>
 
 <div class="layout">
 
-  <!-- ═══════════════════ LEFT PANEL ═══════════════════ -->
+  <!-- Left panel -->
   <aside>
 
     <!-- Upload card -->
     <div class="card" style="margin-bottom:16px">
-      <div class="card-header">📷 Image Input</div>
+      <div class="card-header">Image input</div>
       <div class="card-body">
 
         <div id="drop-zone">
@@ -39,17 +39,17 @@
           </svg>
           <strong>Drop images here</strong><br>
           or click to browse<br>
-          <small style="color:#9ca3af">JPG / PNG — up to 16 MB each</small>
+          <small style="color:#9ca3af">JPG / PNG - up to 16 MB each</small>
         </div>
 
-        <input type="file" id="file-input" accept=".jpg,.jpeg,.png" multiple>
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png" multiple hidden>
 
         <div id="preview-strip"></div>
 
         <div id="status"></div>
 
         <button id="btn-process" class="btn btn-primary btn-full" disabled>
-          ⚡ Run Pipeline
+          Run pipeline
         </button>
 
       </div>
@@ -57,7 +57,7 @@
 
     <!-- OCR preview card -->
     <div class="card">
-      <div class="card-header">🔍 OCR Text Preview</div>
+      <div class="card-header">OCR text preview</div>
       <div class="card-body" style="padding:12px">
         <div id="ocr-preview">Raw OCR text will appear here after processing.</div>
         <p id="ocr-placeholder" style="font-size:0.8rem;color:#9ca3af;margin-top:4px">
@@ -68,13 +68,13 @@
 
   </aside>
 
-  <!-- ═══════════════════ RIGHT PANEL ═══════════════════ -->
+  <!-- Right panel -->
   <main>
 
     <div class="card" style="height:100%">
-      <div class="card-header">📋 Structured Product Data
+      <div class="card-header">Structured product data
         <span style="float:right;font-weight:400;font-size:0.75rem;color:#6b7280">
-          Edit any field — then export
+          Edit any field, then export
         </span>
       </div>
 
@@ -90,13 +90,13 @@
       <!-- Export / action toolbar -->
       <div class="export-bar">
         <button id="btn-enrich" class="btn btn-secondary" disabled>
-          ✨ Generate Description
+          Generate description
         </button>
         <button id="btn-export-json" class="btn btn-success" disabled>
-          ⬇ Export JSON
+          Export JSON
         </button>
         <button id="btn-export-pdf" class="btn btn-primary" disabled>
-          📄 Export PDF
+          Export PDF
         </button>
       </div>
 

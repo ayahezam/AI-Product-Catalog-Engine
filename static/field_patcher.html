@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExportConnect — Field Patcher Tool</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; background: var(--card); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        h1 { font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--primary); }
+        .input-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+        input[type="text"], textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; }
+        button { background: var(--primary); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .field-list { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+        .field-item { padding: 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; cursor: pointer; transition: all 0.2s; }
+        .field-item:hover { border-color: var(--primary); background: #eff6ff; }
+        .field-item.active { border-color: var(--primary); ring: 2px solid var(--primary); }
+        .field-name { font-weight: 700; font-size: 0.85rem; color: #64748b; margin-bottom: 0.25rem; }
+        .field-value { font-size: 0.95rem; }
+        .patch-panel { display: none; margin-top: 1rem; padding: 1rem; background: #f1f5f9; border-radius: 8px; }
+        #status { margin-top: 1rem; font-weight: 600; }
+        .links { margin-top: 1rem; display: none; }
+        .links a { display: block; color: var(--primary); margin-bottom: 0.5rem; text-decoration: none; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ExportConnect — Field Patcher</h1>
+        
+        <div class="input-group">
+            <label for="jobId">Enter Job ID</label>
+            <input type="text" id="jobId" placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000">
+            <button onclick="loadFields()" id="loadBtn" style="margin-top: 10px;">Load Fields</button>
+        </div>
+
+        <div id="status"></div>
+
+        <div id="patchPanel" class="patch-panel">
+            <h3 id="patchTitle">Patching: [Field Name]</h3>
+            <div class="input-group">
+                <label>New Value</label>
+                <textarea id="newValue" rows="4"></textarea>
+            </div>
+            <div class="input-group">
+                <label>Human Note (Reason for change)</label>
+                <input type="text" id="patchNote" placeholder="e.g. Correcting typos in English description">
+            </div>
+            <div class="input-group">
+                <input type="checkbox" id="regenLangs" checked>
+                <label style="display:inline; margin-left: 5px;">Regenerate multilingual PDFs</label>
+            </div>
+            <button onclick="submitPatch()" id="patchBtn">Apply Patch & Re-generate PDF</button>
+        </div>
+
+        <div id="links" class="links">
+            <h3>Updated PDFs</h3>
+            <div id="linkList"></div>
+        </div>
+
+        <div id="fieldList" class="field-list"></div>
+    </div>
+
+    <script>
+        let currentJobId = "";
+        let selectedField = "";
+
+        async function loadFields() {
+            const id = document.getElementById('jobId').value.trim();
+            if (!id) return alert("Please enter a Job ID");
+            
+            const btn = document.getElementById('loadBtn');
+            const status = document.getElementById('status');
+            const fieldList = document.getElementById('fieldList');
+            
+            btn.disabled = true;
+            status.textContent = "Loading...";
+            fieldList.innerHTML = "";
+            document.getElementById('patchPanel').style.display = "none";
+            document.getElementById('links').style.display = "none";
+
+            try {
+                const res = await fetch(`/api/v1/catalogue/jobs/${id}/fields`);
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+                
+                currentJobId = id;
+                status.textContent = `Loaded fields for Product: ${data.product_id}`;
+                
+                Object.entries(data.fields).forEach(([key, val]) => {
+                    const div = document.createElement('div');
+                    div.className = 'field-item';
+                    div.onclick = () => selectField(key, val);
+                    div.innerHTML = `
+                        <div class="field-name">${key}</div>
+                        <div class="field-value">${val || '<em style="color:#94a3b8">Empty</em>'}</div>
+                    `;
+                    fieldList.appendChild(div);
+                });
+            } catch (err) {
+                status.textContent = "Error: " + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function selectField(name, value) {
+            selectedField = name;
+            document.getElementById('patchTitle').textContent = `Patching: ${name}`;
+            document.getElementById('newValue').value = typeof value === 'object' ? JSON.stringify(value, null, 2) : value;
+            document.getElementById('patchPanel').style.display = "block";
+            window.scrollTo({ top: document.getElementById('patchPanel').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        async function submitPatch() {
+            const btn = document.getElementById('patchBtn');
+            const val = document.getElementById('newValue').value;
+            const note = document.getElementById('patchNote').value;
+            const regen = document.getElementById('regenLangs').checked;
+            
+            btn.disabled = true;
+            document.getElementById('status').textContent = "Patching and re-generating PDF... (please wait)";
+
+            try {
+                let parsedVal = val;
+                try { parsedVal = JSON.parse(val); } catch(e) {}
+
+                const res = await fetch(`/api/v1/catalogue/jobs/${currentJobId}/patch-field`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        field_name: selectedField,
+                        new_value: parsedVal,
+                        note: note,
+                        regenerate_languages: regen
+                    })
+                });
+
+                if (!res.ok) throw new Error(await res.text());
+                const data = await res.json();
+
+                document.getElementById('status').textContent = "Success! PDF updated.";
+                showLinks(data);
+                loadFields(); // refresh list
+            } catch (err) {
+                document.getElementById('status').textContent = "Patch failed: " + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function showLinks(data) {
+            const list = document.getElementById('linkList');
+            list.innerHTML = `<a href="${data.download_url}" target="_blank">📄 Download Main PDF (Updated)</a>`;
+            
+            Object.entries(data.multilingual_urls).forEach(([lang, url]) => {
+                list.innerHTML += `<a href="${url}" target="_blank">🌍 Download PDF [${lang.toUpperCase()}]</a>`;
+            });
+            
+            document.getElementById('links').style.display = "block";
+        }
+    </script>
+</body>
+</html>

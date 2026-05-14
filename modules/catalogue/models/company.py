@@ -10,7 +10,7 @@ from sqlalchemy import Column, DateTime, Integer, String, Text, JSON
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import relationship
 
-from database import Base
+from models.base_model import Base
 
 
 def _utcnow() -> datetime:

@@ -7,6 +7,7 @@ import json
 import uuid
 from pathlib import Path
 from typing import Optional
+from pydantic import BaseModel
 
 import aiofiles
 import structlog
@@ -126,6 +127,11 @@ async def generate_catalogue(
     # ── Target config ─────────────────────────────────────────────────
     target_markets: Optional[str] = Form(default=None),    # JSON string
     target_languages: Optional[str] = Form(default=None),  # JSON string
+    requested_languages: str = Form(default="en"),         # Comma-separated: "en,fr,ar"
+
+    # ── Extraction metadata ───────────────────────────────────────────────
+    source_language: str = Form(default="fr"),
+    extraction_session_id: Optional[str] = Form(default=None),
 
     # ── File uploads ──────────────────────────────────────────────────
     company_logo: Optional[UploadFile] = File(default=None),
@@ -175,6 +181,11 @@ async def generate_catalogue(
     buyer_benefits_en_list = parse_json(buyer_benefits_en, [])
     export_arguments_fr_list = parse_json(export_arguments_fr, [])
     export_arguments_en_list = parse_json(export_arguments_en, [])
+    
+    # Parse requested_languages (comma-separated string)
+    req_langs_list = [l.strip().lower() for l in requested_languages.split(",") if l.strip()]
+    if "en" not in req_langs_list:
+        req_langs_list.insert(0, "en") # English is master
 
     # ── 2. Validate file types ────────────────────────────────────────
     if company_logo and company_logo.filename:
@@ -306,6 +317,7 @@ async def generate_catalogue(
         photo_paths=photo_paths,
         target_markets=target_markets_list,
         target_languages=target_languages_list,
+        source_language=source_language,
         description_fr=description_fr,
         description_en=description_en,
         buyer_benefits_fr=buyer_benefits_fr_list,
@@ -327,6 +339,7 @@ async def generate_catalogue(
         status="queued",
         progress=0,
         current_step="Queued for generation",
+        requested_languages=req_langs_list,
     )
     db.add(job)
     await db.commit()  # Commit so background task can see the records
@@ -365,11 +378,34 @@ async def generate_catalogue(
     )
 
     # ── 8. Return 202 ────────────────────────────────────────────────
-    return {
-        "job_id": job_id,
-        "status": "queued",
-        "poll_url": f"/api/v1/catalogue/jobs/{job_id}",
-    }
+    return {"status": "success", "job_id": job.id}
+
+
+# ── POST /preview-translations ──────────────────────────────────────────────
+
+class PreviewTranslationRequest(BaseModel):
+    product_data: dict
+    target_lang: str
+
+@router.post("/preview-translations")
+async def preview_translations(body: PreviewTranslationRequest):
+    """
+    On-the-fly translation preview for the Review Panel.
+    """
+    from modules.nlp.services.translator import translate_text
+    
+    fields_to_translate = ["product_name_fr", "description_fr", "buyer_benefits_fr", "esg_statement_fr"]
+    results = {}
+    
+    for field in fields_to_translate:
+        source_text = body.product_data.get(field, "")
+        if source_text:
+            # We translate from the field's current value (which is likely French) to the target
+            results[field] = await translate_text(source_text, body.target_lang)
+        else:
+            results[field] = ""
+            
+    return {"translations": results}
 
 
 @router.get("/jobs/{job_id}")
@@ -408,6 +444,17 @@ async def get_job_status(
             logger.warning("job_status_filename_lookup_failed", job_id=job_id, error=str(exc))
             
         response["download_url"] = f"/api/v1/catalogue/jobs/{job_id}/download/{filename}"
+        
+        # Add multilingual links if they exist
+        if job.multilingual_paths:
+            try:
+                paths = json.loads(job.multilingual_paths)
+                response["multilingual_urls"] = {
+                    lang: f"/api/v1/catalogue/jobs/{job_id}/download/{lang}"
+                    for lang in paths.keys()
+                }
+            except:
+                pass
 
     return response
 

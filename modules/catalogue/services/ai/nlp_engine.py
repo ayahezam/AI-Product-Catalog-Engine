@@ -288,7 +288,10 @@ def _retrieve_section_context(section: str, ctx: dict) -> tuple[str, int]:
     Returns (formatted_context_string, chunk_count).
     """
     try:
-        from services.rag.vector_client import retrieve_context
+        try:
+            from services.rag.vector_client import retrieve_context
+        except ImportError:
+            from modules.catalogue.services.rag.vector_client import retrieve_context
 
         query = build_query_for_section(section, ctx)
         market_filter = get_market_filter_for_section(ctx)

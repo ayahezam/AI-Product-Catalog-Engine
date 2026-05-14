@@ -52,6 +52,15 @@ async def _load_data_async(product_id: str):
         c_dict = {c.name: getattr(company, c.name) for c in company.__table__.columns}
     return p_dict, c_dict
 
+async def _load_job_async(job_id: str):
+    from sqlalchemy import select
+    from models.generation_job import GenerationJob
+    async with async_session_factory() as session:
+        j_res = await session.execute(select(GenerationJob).where(GenerationJob.id == job_id))
+        job = j_res.scalar_one_or_none()
+        if not job: return {}
+        return {c.name: getattr(job, c.name) for c in job.__table__.columns}
+
 async def run_generation_inline(job_id: str, product_id: str):
     try:
         await run_core_pipeline(
@@ -59,7 +68,8 @@ async def run_generation_inline(job_id: str, product_id: str):
             product_id=product_id,
             update_job_fn=_update_job_async,
             update_product_fn=_update_product_async,
-            load_data_fn=_load_data_async
+            load_data_fn=_load_data_async,
+            load_job_fn=_load_job_async
         )
     except Exception as exc:
         logger.error("inline_task_failed", job_id=job_id, error=str(exc))

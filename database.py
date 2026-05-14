@@ -29,9 +29,11 @@ async_session_factory = async_sessionmaker(
 )
 
 
-# ── Declarative base ──────────────────────────────────────────────────────
+# ── Declarative base (single source of truth for all ORM models) ───────────
+# core/models/* import Base from here directly.
+# modules/catalogue/models/base_model.py re-exports this Base.
 class Base(DeclarativeBase):
-    """Base class for all ORM models."""
+    """Base class for all ORM models in the application."""
     pass
 
 
@@ -50,6 +52,23 @@ async def get_db() -> AsyncSession:  # type: ignore[misc]
 
 async def init_db() -> None:
     """Create all tables (dev convenience — use Alembic in production)."""
+    # Import all models from the unified catalogue module
+    # These are the current canonical models for the pipeline.
+    # Note: main.py adds modules/catalogue to sys.path before calling this.
+    try:
+        # Use short-path imports as established in the catalogue module's own routing.
+        # This prevents SQLAlchemy from seeing duplicate model definitions.
+        from models.company import Company          # noqa: F401
+        from models.product import Product          # noqa: F401
+        from models.generation_job import GenerationJob  # noqa: F401
+        from models.product_version import ProductVersion # noqa: F401
+    except ImportError:
+        # Fallback for core models or if sys.path is not adjusted
+        from modules.catalogue.models.company import Company          # noqa: F401
+        from modules.catalogue.models.product import Product          # noqa: F401
+        from modules.catalogue.models.generation_job import GenerationJob  # noqa: F401
+        from modules.catalogue.models.product_version import ProductVersion # noqa: F401
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 

@@ -324,7 +324,7 @@ class PaddleOCREngine(OCREngine):
     def name(self) -> str:
         return f"PaddleOCR ({self.lang})"
 
-    def _get_model(self) -> PaddleOCR:
+    def _get_model(self) -> "PaddleOCR":
         """Lazy-load PaddleOCR model (heavy, so we cache it)."""
         if self._model is None:
             logger.info("[%s] Loading model (first use)...", self.name())

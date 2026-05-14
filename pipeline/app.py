@@ -17,8 +17,10 @@ import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+import httpx  # for OCR→Catalogue bridge
+
 # ── third-party ───────────────────────────────────────────────────────────────
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, jsonify, make_response, render_template, request, send_file
 
 # ── project modules (imported AFTER load_dotenv so their lazy reads work) ─────
 from modules.ai_structurer import (
@@ -83,7 +85,10 @@ def _get_cached_images(session_id: str) -> list[bytes]:
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    html = render_template("index.html")
+    resp = make_response(html)
+    resp.headers["Content-Type"] = "text/html; charset=utf-8"
+    return resp
 
 
 @app.route("/debug/env")
@@ -391,6 +396,90 @@ def export_pdf():
         as_attachment=True,
         download_name="product_tds.pdf",
     )
+
+
+# ── OCR → Catalogue Engine Bridge ────────────────────────────────────────────
+
+CATALOGUE_ENGINE_URL = os.getenv("CATALOGUE_ENGINE_URL", "http://localhost:8000")
+
+@app.route("/forward-to-catalogue", methods=["POST"])
+def forward_to_catalogue():
+    """
+    Bridge endpoint: Takes structured product data from the OCR pipeline
+    and forwards it to the FastAPI catalogue engine to generate a professional
+    multilingual PDF catalogue.
+
+    Body (JSON):
+    {
+        "product_data": { ...validated product fields... },
+        "company_name": "ACME Export",
+        "target_languages": ["en", "ar", "es"],
+        "session_id": "..."
+    }
+    """
+    body         = request.get_json(silent=True) or {}
+    product_data = body.get("product_data", {})
+    session_id   = body.get("session_id", "")
+    target_langs = body.get("target_languages", ["en"])
+
+    if not product_data:
+        return jsonify({"error": "product_data is required"}), 400
+
+    form_data = {
+        "company_name":    body.get("company_name", "Algerian Exporter"),
+        "product_sku":     (product_data.get("barcode") or product_data.get("sku")
+                            or f"SKU-{uuid.uuid4().hex[:8].upper()}"),
+        "product_name_fr": (product_data.get("product_name") or
+                            product_data.get("nom_produit") or "Produit inconnu"),
+        "target_languages": json.dumps(target_langs),
+        "source_language":  "fr",
+    }
+
+    # Map remaining OCR fields to catalogue form fields
+    field_map = {
+        "composition":    "composition",
+        "weight":         "net_weight",
+        "storage":        "storage_conditions",
+        "description":    "description_fr",
+        "hs_code":        "hs_code",
+        "brand":          "brand",
+        "packaging":      "packaging_description",
+        "regulatory_eu":  "regulatory_compliance_eu",
+    }
+    for src, dst in field_map.items():
+        if src in product_data and dst not in form_data:
+            form_data[dst] = str(product_data[src])
+
+    try:
+        resp = httpx.post(
+            f"{CATALOGUE_ENGINE_URL}/api/v1/catalogue/generate",
+            data=form_data,
+            timeout=15.0,
+        )
+        resp.raise_for_status()
+        result = resp.json()
+        logger.info("ocr_forwarded job_id=%s session=%s",
+                    result.get("job_id"), session_id)
+        return jsonify({
+            "status":     "forwarded",
+            "job_id":     result.get("job_id"),
+            "poll_url":   f"{CATALOGUE_ENGINE_URL}{result.get('poll_url', '')}",
+            "session_id": session_id,
+        })
+    except httpx.ConnectError:
+        return jsonify({
+            "error": "Catalogue engine unreachable",
+            "hint":  f"Start main.py on {CATALOGUE_ENGINE_URL}",
+        }), 503
+    except httpx.HTTPStatusError as e:
+        return jsonify({
+            "error":       "Catalogue engine error",
+            "detail":      e.response.text,
+            "status_code": e.response.status_code,
+        }), 502
+    except Exception as e:
+        logger.error("forward_to_catalogue_failed: %s", e)
+        return jsonify({"error": str(e)}), 500
 
 
 if __name__ == "__main__":

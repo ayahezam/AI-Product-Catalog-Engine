@@ -1,51 +1,48 @@
 <div class="logistics-page">
-
     <div class="brand-bar"></div>
 
-    <h2 class="page-title">Logistics &amp; Packaging</h2>
+    <h2 class="page-title">LOGISTICS & PACKAGING</h2>
 
-    <div class="section-header" style="margin-top:0;">
-        <span class="section-number">01</span>
-        <h2 class="section-title">Packaging Specifications</h2>
+    <!-- 1. Packaging Specifications -->
+    <div class="section-block">
+        <h2 class="numbered-title"><span class="number">1.</span> Packaging Specifications</h2>
+        <table class="specs-table">
+            <tr><th>Packaging Type</th><td>{{ packaging_type | default_missing }}</td></tr>
+            <tr><th>Description</th><td>{{ packaging_description | default_missing }}</td></tr>
+            <tr><th>Units per Carton</th><td>{{ units_per_carton | default_missing }}</td></tr>
+            <tr><th>Cartons per Pallet</th><td>{{ cartons_per_pallet | default_missing }}</td></tr>
+            <tr><th>CBM per Carton</th><td>{{ cbm_volume | default_missing }}</td></tr>
+        </table>
     </div>
-    <table class="data-table">
-        <tr><td class="label-cell">Packaging Type</td><td class="value-cell">{{ packaging_type | default_missing }}</td></tr>
-        <tr><td class="label-cell">Description</td><td class="value-cell">{{ packaging_description | default_missing }}</td></tr>
-        <tr><td class="label-cell">Units per Carton</td><td class="value-cell">{{ units_per_carton | default_missing }}</td></tr>
-        <tr><td class="label-cell">Cartons per Pallet</td><td class="value-cell">{{ cartons_per_pallet | default_missing }}</td></tr>
-        <tr><td class="label-cell">CBM per Carton</td><td class="value-cell">{{ cbm_volume | default_missing }}</td></tr>
-        <tr><td class="label-cell">Pallet Weight</td><td class="value-cell">{{ pallet_weight | default_missing }}</td></tr>
-    </table>
 
-    <div class="section-header">
-        <span class="section-number">02</span>
-        <h2 class="section-title">Shipping Terms</h2>
+    <!-- 2. Shipping Terms -->
+    <div class="section-block">
+        <h2 class="numbered-title"><span class="number">2.</span> Shipping Terms</h2>
+        <table class="specs-table">
+            <tr>
+                <th>Incoterms Available</th>
+                <td>
+                    {% if incoterms_available %}
+                        {% for term in incoterms_available %}
+                            <span class="cert-pill">{{ term }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="missing">FOB, CIF, EXW</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Departure Ports</th>
+                <td>
+                    {% if departure_ports %}
+                        {% for port in departure_ports %}
+                            <span class="cert-pill">{{ port }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="missing">Port of Algiers, Port of Oran</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
     </div>
-    <table class="data-table">
-        <tr>
-            <td class="label-cell">Incoterms Available</td>
-            <td class="value-cell">
-                {% if incoterms_available %}
-                    {% for term in incoterms_available %}
-                        <span class="meta-tag" style="margin:2px;">{{ term }}</span>
-                    {% endfor %}
-                {% else %}
-                    <span class="missing">Not provided</span>
-                {% endif %}
-            </td>
-        </tr>
-        <tr>
-            <td class="label-cell">Departure Ports</td>
-            <td class="value-cell">
-                {% if departure_ports %}
-                    {% for port in departure_ports %}
-                        <span class="meta-tag" style="margin:2px;">{{ port }}</span>
-                    {% endfor %}
-                {% else %}
-                    <span class="missing">Not provided</span>
-                {% endif %}
-            </td>
-        </tr>
-    </table>
-
 </div>

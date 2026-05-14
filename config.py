@@ -1,11 +1,12 @@
 """
-ExportConnect Catalogue Module — Configuration via pydantic-settings.
+ExportConnect AI Engine — Unified Configuration via pydantic-settings.
 All values sourced from environment variables / .env file.
 No hardcoded values permitted.
 """
 
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # ── Security ───────────────────────────────────────────────────────────
-    SECRET_KEY: str  # Required — no default
+    SECRET_KEY: str = ""  # Required in production — validated below
 
     # ── Storage ────────────────────────────────────────────────────────────
     UPLOAD_DIR: str = str((Path(__file__).parent / "uploads").resolve())
@@ -39,18 +40,24 @@ class Settings(BaseSettings):
     STRICT_VALIDATION_MODE: bool = False
     CELERY_WORKER_CONCURRENCY: int = 4
 
-    # ── AI APIs (optional) ────────────────────────────────────────────────
+    # ── AI APIs: Catalogue + Translation (modules/catalogue, modules/nlp) ──
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.0-flash-lite"  # fixed from gemini-2.0-flash
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
-    GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.0-flash"
-    OPENAI_API_KEY: str = ""
     MISTRAL_API_KEY: str = ""
+    OPENAI_API_KEY: str = ""
     USE_PAID_API: bool = False
     PAID_API_KEY: str = ""
-    PAID_API_PROVIDER: str = "mistral" # "mistral", "anthropic", "openai"
+    PAID_API_PROVIDER: str = "mistral"  # "mistral", "anthropic", "openai"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "mistral"
+
+    # ── AI APIs: Vision / Extraction (modules/vision) ─────────────────────
+    # Separate Gemini key so OCR quota is isolated from translation quota.
+    GEMINI_OCR_API_KEY: str = ""  # formerly in pipeline/.env
+    GEMINI_OCR_MODEL: str = "gemini-2.0-flash-lite"  # fixed from gemini-3.1-flash-lite-preview
+    OCR_API_KEY: str = ""  # OCR.Space API key — formerly in pipeline/.env
 
     # ── Encryption ────────────────────────────────────────────────────────
     FERNET_KEY: str = ""  # Optional in dev; required in production
@@ -75,7 +82,18 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
     )
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def secret_key_must_be_set(cls, v: str) -> str:
+        if not v:
+            raise ValueError(
+                "SECRET_KEY is required. Set it in your .env file."
+            )
+        return v
 
     @property
     def allowed_image_ext_list(self) -> list[str]:
@@ -96,7 +114,7 @@ def get_settings() -> Settings:
     Raises ConfigurationError with a clear message if required keys are missing.
     """
     try:
-        return Settings()  # type: ignore[call-arg]
+        return Settings()
     except Exception as exc:
         missing = []
         error_str = str(exc)

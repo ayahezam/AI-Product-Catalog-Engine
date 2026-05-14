@@ -6,9 +6,9 @@ Tracks async PDF generation task progress and results.
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, JSON
 
-from database import Base
+from models.base_model import Base
 
 
 def _utcnow() -> datetime:
@@ -36,6 +36,8 @@ class GenerationJob(Base):
     current_step = Column(String(255), nullable=True)
     error_message = Column(Text, nullable=True)
     result_path = Column(String(512), nullable=True)
+    requested_languages = Column(JSON, default=["en"]) # List of lang codes: ["en", "fr", ...]
+    multilingual_paths = Column(JSON, default={})  # Structure: {"en": "/path/en.pdf", ...}
 
     created_at = Column(DateTime(timezone=True), default=_utcnow)
     completed_at = Column(DateTime(timezone=True), nullable=True)
