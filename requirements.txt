@@ -9,7 +9,7 @@
 
 # --- Core FastAPI (Catalogue + Vision API) -----------------------------------
 fastapi>=0.110
-uvicorn[standard]
+uvicorn[standard]==0.46.0
 python-multipart
 pydantic>=2.0
 pydantic-settings
@@ -55,15 +55,16 @@ groq                         # Translation module fallback
 deep-translator              # Translation module final fallback (Google Translate)
 langdetect                   # Translation module language detection
 
-# --- RAG (ChromaDB + embeddings; was missing from merge) ----------------------
-chromadb>=0.5.0
+# --- RAG (ChromaDB + embeddings) --------------------------------------------
+# Pinned to 1.5.0 — 1.5.9+ pulls opentelemetry-exporter-otlp-proto-grpc==1.41.1
+# which upgrades semconv to 0.62b1, incompatible with mistralai (<0.61 req).
+chromadb==1.5.0
 python-frontmatter
 sentence-transformers
-# ChromaDB + OpenTelemetry — pin together
-opentelemetry-api>=1.39.0
-opentelemetry-sdk>=1.39.0
-# Must be <0.61 to stay compatible with mistralai
-opentelemetry-semantic-conventions>=0.60b1,<0.61
+# OpenTelemetry — stay at 1.41.x (chromadb 1.5.0 compatible)
+opentelemetry-api>=1.41.0
+opentelemetry-sdk>=1.41.0
+opentelemetry-semantic-conventions>=0.62b1
 
 # --- Shared utilities --------------------------------------------------------
 python-dotenv>=1.0.0
