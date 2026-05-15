@@ -35,13 +35,18 @@
         input:focus, select:focus, textarea:focus {
             outline: none; border-color: #1B3A6B; box-shadow: 0 0 0 3px rgba(27,58,107,0.1);
         }
+        .badge-regex { background: #dbeafe; color: #1e40af; }
+        .badge-rules { background: #fef3c7; color: #92400e; }
+        .badge-ai { background: #ede9fe; color: #5b21b6; }
+        .badge-manual { background: #d1fae5; color: #065f46; }
+        .extraction-step { transition: all 0.4s ease; }
+        .extraction-step.done { opacity: 0.6; }
+        .extraction-step.active { opacity: 1; font-weight: 600; }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- HEADER                                                             -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- HEADER -->
     <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -59,9 +64,7 @@
         </div>
     </header>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- PROGRESS TABS                                                      -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- PROGRESS TABS -->
     <div class="bg-white border-b border-gray-200">
         <div class="max-w-6xl mx-auto px-6">
             <div class="flex gap-0" id="tabs">
@@ -69,13 +72,13 @@
                     <span class="inline-block w-5 h-5 bg-brand-blue text-white rounded-full text-xs leading-5 text-center mr-1">1</span>
                     Company Info
                 </button>
-                <button class="tab-btn px-6 py-3 text-sm text-gray-500 border-b-3 border-transparent hover:text-brand-blue transition" data-tab="product" onclick="switchTab('product')">
+                <button class="tab-btn px-6 py-3 text-sm text-gray-500 border-b-3 border-transparent hover:text-brand-blue transition" data-tab="extract" onclick="switchTab('extract')">
                     <span class="inline-block w-5 h-5 bg-gray-300 text-white rounded-full text-xs leading-5 text-center mr-1">2</span>
-                    Product Info
+                    Upload & Extract
                 </button>
-                <button class="tab-btn px-6 py-3 text-sm text-gray-500 border-b-3 border-transparent hover:text-brand-blue transition" data-tab="uploads" onclick="switchTab('uploads')">
+                <button class="tab-btn px-6 py-3 text-sm text-gray-500 border-b-3 border-transparent hover:text-brand-blue transition" data-tab="review" onclick="switchTab('review')">
                     <span class="inline-block w-5 h-5 bg-gray-300 text-white rounded-full text-xs leading-5 text-center mr-1">3</span>
-                    Upload Files
+                    Review Fields
                 </button>
                 <button class="tab-btn px-6 py-3 text-sm text-gray-500 border-b-3 border-transparent hover:text-brand-blue transition" data-tab="generate" onclick="switchTab('generate')">
                     <span class="inline-block w-5 h-5 bg-gray-300 text-white rounded-full text-xs leading-5 text-center mr-1">4</span>
@@ -85,13 +88,11 @@
         </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- MAIN FORM                                                          -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- MAIN FORM -->
     <main class="max-w-6xl mx-auto px-6 py-8">
-        <form id="catalogueForm" enctype="multipart/form-data" onsubmit="event.preventDefault();">
+        <form id="catalogueForm" enctype="multipart/form-data">
 
-            <!-- ─── TAB 1: COMPANY INFO ─────────────────────────────── -->
+            <!-- TAB 1: COMPANY INFO -->
             <div id="tab-company" class="tab-content">
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <div class="flex items-center gap-2 mb-6">
@@ -128,15 +129,15 @@
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Industrial Capacity</label>
-                            <textarea name="company_industrial_capacity" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">2000 tons per month across 3 automated production lines.</textarea>
+                            <textarea name="company_industrial_capacity" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="Describe your production capacity..."></textarea>
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Quality Vision</label>
-                            <textarea name="company_quality_vision" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Strict adherence to international food safety standards, guaranteeing premium quality from farm to table.</textarea>
+                            <textarea name="company_quality_vision" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="Your quality commitment statement..."></textarea>
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-1">ESG Commitments</label>
-                            <textarea name="company_esg_commitments" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">100% recyclable packaging and sustainable sourcing of local ingredients.</textarea>
+                            <textarea name="company_esg_commitments" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="Sustainability and corporate responsibility..."></textarea>
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Served Markets</label>
@@ -160,139 +161,325 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="flex justify-end">
-                    <button type="button" onclick="switchTab('product')" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium hover:bg-brand-blue/90 transition">
-                        Next: Product Info →
+                    <button type="button" onclick="switchTab('extract')" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium hover:bg-brand-blue/90 transition">
+                        Next: Upload & Extract →
                     </button>
                 </div>
             </div>
 
-            <!-- ─── TAB 2: PRODUCT INFO ─────────────────────────────── -->
-            <div id="tab-product" class="tab-content hidden">
-
-                <!-- Section 2: General Info -->
+            <!-- TAB 2: UPLOAD & EXTRACT -->
+            <div id="tab-extract" class="tab-content hidden">
+                <!-- Photo Upload -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">📦 Product — General Information</h2>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-brand-blue/10 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h2 class="text-lg font-semibold text-gray-900">Upload Product Photos</h2>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-4">Upload product label photos for AI-powered data extraction. The system will read labels, extract fields, and pre-fill your product form.</p>
+                    <div id="extractPhotoDropZone" class="drag-area border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-brand-blue transition" onclick="document.getElementById('extractPhotoInput').click()">
+                        <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <p class="text-sm text-gray-500">Drop product label photos here or <span class="text-brand-blue font-medium">click to browse</span></p>
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WebP — max 10 files</p>
+                    </div>
+                    <input type="file" id="extractPhotoInput" accept=".jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="previewExtractPhotos(this)">
+                    <div id="extractPhotoPreview" class="flex flex-wrap gap-3 mt-4"></div>
+                </div>
+
+                <!-- Extract Button & Progress -->
+                <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900">Run AI Extraction</h2>
+                            <p class="text-sm text-gray-500">OCR → Regex → Rules → Gemini AI → Merge → Validate</p>
+                        </div>
+                        <button type="button" id="runExtractBtn" onclick="runExtraction()" class="px-8 py-3 bg-brand-blue text-white rounded-xl text-base font-semibold hover:bg-brand-blue/90 transition shadow-lg shadow-brand-blue/25">
+                            🚀 Extract Product Data
+                        </button>
+                    </div>
+
+                    <!-- Extraction Progress (hidden initially) -->
+                    <div id="extractProgress" class="hidden mt-6 space-y-3">
+                        <div class="extraction-step flex items-center gap-3 text-sm text-gray-400" data-step="ocr">
+                            <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0">
+                                <span class="step-icon">○</span>
+                            </span>
+                            <span>OCR Text Extraction</span>
+                        </div>
+                        <div class="extraction-step flex items-center gap-3 text-sm text-gray-400" data-step="regex">
+                            <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0">
+                                <span class="step-icon">○</span>
+                            </span>
+                            <span>Regex Field Extraction</span>
+                        </div>
+                        <div class="extraction-step flex items-center gap-3 text-sm text-gray-400" data-step="rules">
+                            <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0">
+                                <span class="step-icon">○</span>
+                            </span>
+                            <span>Rule-based Extraction</span>
+                        </div>
+                        <div class="extraction-step flex items-center gap-3 text-sm text-gray-400" data-step="ai">
+                            <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0">
+                                <span class="step-icon">○</span>
+                            </span>
+                            <span>Gemini AI Structuring</span>
+                        </div>
+                        <div class="extraction-step flex items-center gap-3 text-sm text-gray-400" data-step="merge">
+                            <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0">
+                                <span class="step-icon">○</span>
+                            </span>
+                            <span>Confidence-based Merging</span>
+                        </div>
+                        <div class="extraction-step flex items-center gap-3 text-sm text-gray-400" data-step="validate">
+                            <span class="w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center flex-shrink-0">
+                                <span class="step-icon">○</span>
+                            </span>
+                            <span>Validation & Scoring</span>
+                        </div>
+                    </div>
+
+                    <!-- Extraction Results Summary (hidden initially) -->
+                    <div id="extractResults" class="hidden mt-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="text-sm font-medium text-green-700">Extraction Complete</span>
+                            <span id="overallConfidenceBadge" class="ml-auto text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full"></span>
+                        </div>
+                        <div id="extractedFieldsSummary" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
+                        <div id="missingFieldsWarning" class="hidden mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800"></div>
+                    </div>
+                </div>
+
+                <!-- Manual fields for quick fill -->
+                <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Fields</h2>
+                    <p class="text-sm text-gray-500 mb-4">Fill in basic product info. Extracted data will pre-fill the Review tab.</p>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Product Name (FR) <span class="text-red-500">*</span></label>
-                            <input type="text" name="product_name_fr" required value="El Mordjene - Pâte à tartiner aux noisettes et cacao" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <input type="text" name="product_name_fr" id="quick_product_name_fr" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Product Name (EN)</label>
-                            <input type="text" name="product_name_en" value="El Mordjene - Hazelnut and Cocoa Spread" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <input type="text" name="product_name_en" id="quick_product_name_en" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">SKU <span class="text-red-500">*</span></label>
-                            <input type="text" name="product_sku" required value="EL-MORDJ-350G" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <input type="text" name="product_sku" id="quick_product_sku" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">HS Code</label>
-                            <input type="text" name="hs_code" value="1806.90" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <input type="text" name="hs_code" id="quick_hs_code" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
-                            <input type="text" name="brand" value="El Mordjene" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <input type="text" name="brand" id="quick_brand" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Country of Origin</label>
-                            <input type="text" name="country_of_origin" value="Algeria" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <input type="text" name="country_of_origin" id="quick_country_of_origin" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Composition</label>
+                            <input type="text" name="composition" id="quick_composition" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Net Weight</label>
+                            <input type="text" name="net_weight" id="quick_net_weight" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Dimensions</label>
+                            <input type="text" name="dimensions" id="quick_dimensions" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Storage Conditions</label>
+                            <input type="text" name="storage_conditions" id="quick_storage_conditions" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" name="commercial_contact_email" id="quick_email" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                            <input type="tel" name="commercial_contact_phone" id="quick_phone" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 2b: Descriptions -->
+                <div class="flex justify-between">
+                    <button type="button" onclick="switchTab('company')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
+                    <button type="button" onclick="switchTab('review')" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium hover:bg-brand-blue/90 transition">Next: Review Fields →</button>
+                </div>
+            </div>
+
+            <!-- TAB 3: REVIEW PRODUCT FIELDS -->
+            <div id="tab-review" class="tab-content hidden">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-8 h-8 bg-brand-blue/10 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h2 class="text-lg font-semibold text-gray-900">Review & Edit Product Fields</h2>
+                    <span id="reviewConfidence" class="ml-auto text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full"></span>
+                </div>
+
+                <!-- Section: General Info -->
+                <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">📦 General Information</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Product Name (FR) <span class="text-red-500">*</span></label>
+                            <input type="text" name="product_name_fr" id="rv_product_name_fr" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Product Name (EN)</label>
+                            <input type="text" name="product_name_en" id="rv_product_name_en" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">SKU <span class="text-red-500">*</span></label>
+                            <input type="text" name="product_sku" id="rv_product_sku" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">HS Code</label>
+                            <input type="text" name="hs_code" id="rv_hs_code" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
+                            <input type="text" name="brand" id="rv_brand" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Country of Origin</label>
+                            <input type="text" name="country_of_origin" id="rv_country_of_origin" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Descriptions -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">📝 Description & Benefits</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Description (FR)</label>
-                            <textarea name="description_fr" rows="4" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Pâte à tartiner algérienne aux noisettes et cacao. Élu produit de l'année Algérie 2022.</textarea>
+                            <textarea name="description_fr" id="rv_description_fr" rows="4" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea>
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Description (EN)</label>
-                            <textarea name="description_en" rows="4" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Algerian hazelnut and cocoa spread. Voted Product of the Year Algeria 2022.</textarea>
+                            <textarea name="description_en" id="rv_description_en" rows="4" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea>
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Buyer Benefits (FR) — one per line</label>
-                            <textarea name="buyer_benefits_fr" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="Benefit 1&#10;Benefit 2&#10;Benefit 3"></textarea>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Buyer Benefits (FR)</label>
+                            <textarea name="buyer_benefits_fr" id="rv_buyer_benefits_fr" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="One per line"></textarea>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Buyer Benefits (EN) — one per line</label>
-                            <textarea name="buyer_benefits_en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="Benefit 1&#10;Benefit 2&#10;Benefit 3"></textarea>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Buyer Benefits (EN)</label>
+                            <textarea name="buyer_benefits_en" id="rv_buyer_benefits_en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="One per line"></textarea>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Export Arguments (FR) — one per line</label>
-                            <textarea name="export_arguments_fr" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Prix compétitif
-Longue durée de conservation
-Emballage robuste</textarea>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Export Arguments (FR)</label>
+                            <textarea name="export_arguments_fr" id="rv_export_arguments_fr" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="One per line"></textarea>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Export Arguments (EN) — one per line</label>
-                            <textarea name="export_arguments_en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Competitive pricing
-Long shelf life
-Sturdy export packaging</textarea>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Export Arguments (EN)</label>
+                            <textarea name="export_arguments_en" id="rv_export_arguments_en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="One per line"></textarea>
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 3: Technical -->
+                <!-- Section: Technical -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">🔬 Technical Characteristics</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Composition</label>
-                            <textarea name="composition" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Sugar, palm oil, hazelnuts, skimmed milk powder, cocoa powder, emulsifiers: lecithin, vanilla aroma.</textarea>
+                            <textarea name="composition" id="rv_composition" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea>
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
                         </div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Dimensions</label><input type="text" name="dimensions" value="10cm x 8cm" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Net Weight</label><input type="text" name="net_weight" value="350g" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Gross Weight</label><input type="text" name="gross_weight" value="480g" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Tolerances</label><input type="text" name="tolerances" value="+/- 5g" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Applicable Norms</label><input type="text" name="applicable_norms" value="ISO 9001, HACCP" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Shelf Life</label><input type="text" name="shelf_life" value="12 Months" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Storage Conditions</label><input type="text" name="storage_conditions" value="Store in a cool, dry place" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Dimensions</label>
+                            <input type="text" name="dimensions" id="rv_dimensions" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Net Weight</label>
+                            <input type="text" name="net_weight" id="rv_net_weight" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Gross Weight</label>
+                            <input type="text" name="gross_weight" id="rv_gross_weight" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tolerances</label>
+                            <input type="text" name="tolerances" id="rv_tolerances" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Applicable Norms</label>
+                            <input type="text" name="applicable_norms" id="rv_applicable_norms" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Shelf Life</label>
+                            <input type="text" name="shelf_life" id="rv_shelf_life" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Storage Conditions</label>
+                            <input type="text" name="storage_conditions" id="rv_storage_conditions" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Section 4: Quality -->
+                <!-- Section: Quality -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">✅ Quality & Compliance</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Quality Norms</label><input type="text" name="quality_norms" value="GLUTEN FREE" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">EU Compliance</label><textarea name="regulatory_compliance_eu" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Compliant with EU Regulation 1169/2011.</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">USA Compliance</label><textarea name="regulatory_compliance_usa" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">FDA Facility Registered.</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Other Compliance</label><textarea name="regulatory_compliance_other" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Halal Certified.</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Tests Performed</label><textarea name="tests_performed" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Microbiological safety, Aflatoxin testing.</textarea></div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Quality Norms</label>
+                            <input type="text" name="quality_norms" id="rv_quality_norms" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">EU Compliance</label><textarea name="regulatory_compliance_eu" id="rv_regulatory_compliance_eu" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">USA Compliance</label><textarea name="regulatory_compliance_usa" id="rv_regulatory_compliance_usa" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Other Compliance</label><textarea name="regulatory_compliance_other" id="rv_regulatory_compliance_other" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Tests Performed</label><textarea name="tests_performed" id="rv_tests_performed" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
                     </div>
                 </div>
 
-                <!-- Section 5: Certifications -->
+                <!-- Section: Certifications -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="text-lg font-semibold text-gray-900">🏅 Certifications</h2>
-                        <button type="button" onclick="addCertRow()" class="px-4 py-2 bg-brand-green text-white rounded-lg text-sm font-medium hover:bg-brand-green/90 transition">
-                            + Add Certification
-                        </button>
+                        <button type="button" onclick="addCertRow()" class="px-4 py-2 bg-brand-green text-white rounded-lg text-sm font-medium hover:bg-brand-green/90 transition">+ Add Certification</button>
                     </div>
-                    <div id="certContainer">
-                        <!-- Dynamic cert rows appended here -->
-                    </div>
-                    <p class="text-xs text-gray-400 mt-2">Upload corresponding PDF documents in the "Upload Files" tab.</p>
+                    <div id="certContainer"></div>
                 </div>
 
-                <!-- Section 6: Logistics -->
+                <!-- Section: Logistics -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">🚢 Logistics</h2>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Packaging Type</label><input type="text" name="packaging_type" value="Glass Jar" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1">Packaging Description</label><input type="text" name="packaging_description" value="Thick clear glass jar with safety seal and metallic lid" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Units per Carton</label><input type="number" name="units_per_carton" value="12" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Cartons per Pallet</label><input type="number" name="cartons_per_pallet" value="120" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">CBM Volume</label><input type="text" name="cbm_volume" value="0.012 m3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Pallet Weight</label><input type="text" name="pallet_weight" value="850 kg" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Packaging Type</label>
+                            <input type="text" name="packaging_type" id="rv_packaging_type" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                            <span class="field-badge hidden text-xs px-2 py-0.5 rounded-full mt-1 inline-block"></span>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Packaging Description</label>
+                            <input type="text" name="packaging_description" id="rv_packaging_description" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
+                        </div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Units per Carton</label><input type="number" name="units_per_carton" id="rv_units_per_carton" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Cartons per Pallet</label><input type="number" name="cartons_per_pallet" id="rv_cartons_per_pallet" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">CBM Volume</label><input type="text" name="cbm_volume" id="rv_cbm_volume" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Pallet Weight</label><input type="text" name="pallet_weight" id="rv_pallet_weight" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
                     </div>
-
                     <h3 class="text-sm font-semibold text-gray-700 mt-5 mb-2">Incoterms Available</h3>
                     <div class="flex flex-wrap gap-3">
                         <label class="flex items-center gap-2 px-3 py-2 border rounded-lg cursor-pointer hover:bg-gray-50"><input type="checkbox" name="incoterms" value="EXW" class="accent-brand-blue"><span class="text-sm">EXW</span></label>
@@ -301,7 +488,6 @@ Sturdy export packaging</textarea>
                         <label class="flex items-center gap-2 px-3 py-2 border rounded-lg cursor-pointer hover:bg-gray-50"><input type="checkbox" name="incoterms" value="DAP" class="accent-brand-blue"><span class="text-sm">DAP</span></label>
                         <label class="flex items-center gap-2 px-3 py-2 border rounded-lg cursor-pointer hover:bg-gray-50"><input type="checkbox" name="incoterms" value="DDP" class="accent-brand-blue"><span class="text-sm">DDP</span></label>
                     </div>
-
                     <h3 class="text-sm font-semibold text-gray-700 mt-4 mb-2">Departure Ports</h3>
                     <div class="flex flex-wrap gap-3">
                         <label class="flex items-center gap-2 px-3 py-2 border rounded-lg cursor-pointer hover:bg-gray-50"><input type="checkbox" name="ports" value="Algiers" class="accent-brand-blue"><span class="text-sm">Algiers</span></label>
@@ -311,86 +497,80 @@ Sturdy export packaging</textarea>
                     </div>
                 </div>
 
-                <!-- Section 7: Production & MOQ -->
+                <!-- Section: Production & MOQ -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-1">⚙️ Production & MOQ</h2>
                     <p class="text-xs text-amber-600 bg-amber-50 px-3 py-1 rounded-md inline-block mb-4">🔒 Confidentiel — these fields appear only in your PDF</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Monthly Capacity</label><input type="text" name="monthly_capacity" value="500,000 units" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">MOQ</label><input type="text" name="moq" value="1 Pallet" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Lead Time (days)</label><input type="text" name="lead_time_days" value="15" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Volume Flexibility</label><input type="text" name="volume_flexibility" value="High (+30% on demand)" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Monthly Capacity</label><input type="text" name="monthly_capacity" id="rv_monthly_capacity" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">MOQ</label><input type="text" name="moq" id="rv_moq" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Lead Time (days)</label><input type="text" name="lead_time_days" id="rv_lead_time_days" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Volume Flexibility</label><input type="text" name="volume_flexibility" id="rv_volume_flexibility" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
                     </div>
                 </div>
 
-                <!-- Section 8: Pricing -->
+                <!-- Section: Pricing -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-1">💰 Pricing</h2>
                     <p class="text-xs text-amber-600 bg-amber-50 px-3 py-1 rounded-md inline-block mb-4">🔒 Confidentiel — these fields appear only in your PDF</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Currency</label><input type="text" name="price_currency" value="USD" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm" placeholder="USD"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Indicative Price</label><input type="text" name="price_indicative" value="1.85" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Payment Conditions</label><textarea name="payment_conditions" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">30% Advance, 70% LC at sight</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Volume Discounts</label><textarea name="volume_discounts" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">5% off for orders over 10 pallets</textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Currency</label><input type="text" name="price_currency" id="rv_price_currency" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Indicative Price</label><input type="text" name="price_indicative" id="rv_price_indicative" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Payment Conditions</label><textarea name="payment_conditions" id="rv_payment_conditions" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Volume Discounts</label><textarea name="volume_discounts" id="rv_volume_discounts" rows="2" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
                     </div>
                 </div>
 
-                <!-- Section 9: ESG -->
+                <!-- Section: ESG -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">🌱 ESG & Traceability</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">ESG Statement (FR)</label><textarea name="esg_statement_fr" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">Nous favorisons les circuits courts pour nos matières premières.</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">ESG Statement (EN)</label><textarea name="esg_statement_en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">We favor short supply chains for our raw materials.</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Raw Material Origin</label><input type="text" name="raw_material_origin" value="Algeria (Olive Oil, Cocoa)" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Batch Traceability</label><input type="text" name="batch_traceability" value="Full digital tracking from origin" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Environmental Impact</label><input type="text" name="environmental_impact" value="Low carbon footprint manufacturing" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Social Commitments</label><input type="text" name="social_commitments" value="Fair wages and community support" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">ESG Statement (FR)</label><textarea name="esg_statement_fr" id="rv_esg_statement_fr" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">ESG Statement (EN)</label><textarea name="esg_statement_en" id="rv_esg_statement_en" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></textarea></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Raw Material Origin</label><input type="text" name="raw_material_origin" id="rv_raw_material_origin" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Batch Traceability</label><input type="text" name="batch_traceability" id="rv_batch_traceability" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Environmental Impact</label><input type="text" name="environmental_impact" id="rv_environmental_impact" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Social Commitments</label><input type="text" name="social_commitments" id="rv_social_commitments" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
                     </div>
                 </div>
 
-                <!-- Section 10: Contacts -->
+                <!-- Section: Contacts -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">📞 Commercial Contacts</h2>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Commercial Contact Name</label><input type="text" name="commercial_contact_name" value="Ahmed Bennacer" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Commercial Email</label><input type="email" name="commercial_contact_email" value="sales@cebon.dz" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Commercial Phone</label><input type="tel" name="commercial_contact_phone" value="+213 555 12 34 56" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Quality Contact Name</label><input type="text" name="quality_contact_name" value="Sarah Mansouri" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Quality Email</label><input type="email" name="quality_contact_email" value="qa@cebon.dz" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Contact Name</label><input type="text" name="commercial_contact_name" id="rv_commercial_contact_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Email</label><input type="email" name="commercial_contact_email" id="rv_commercial_contact_email" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Phone</label><input type="tel" name="commercial_contact_phone" id="rv_commercial_contact_phone" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Quality Contact Name</label><input type="text" name="quality_contact_name" id="rv_quality_contact_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Quality Email</label><input type="email" name="quality_contact_email" id="rv_quality_contact_email" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm"></div>
                     </div>
                 </div>
 
-                <div class="flex justify-between">
-                    <button type="button" onclick="switchTab('company')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
-                    <button type="button" onclick="switchTab('uploads')" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium hover:bg-brand-blue/90 transition">Next: Upload Files →</button>
-                </div>
-            </div>
-
-            <!-- ─── TAB 3: UPLOADS ──────────────────────────────────── -->
-            <div id="tab-uploads" class="tab-content hidden">
+                <!-- Uploads (company logo, cert docs, bulk import) -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">🖼️ Company Logo</h2>
                     <input type="file" name="company_logo" accept=".jpg,.jpeg,.png,.webp" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-blue/10 file:text-brand-blue hover:file:bg-brand-blue/20 cursor-pointer">
                 </div>
 
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">📸 Product Photos (max 5)</h2>
-                    <div id="photoDropZone" class="drag-area border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-brand-blue transition" onclick="document.getElementById('photoInput').click()">
-                        <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <p class="text-sm text-gray-500">Drop product photos here or <span class="text-brand-blue font-medium">click to browse</span></p>
-                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WebP — max 5 files, 20MB each</p>
-                    </div>
-                    <input type="file" id="photoInput" name="product_photos" accept=".jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="previewPhotos(this)">
-                    <div id="photoPreview" class="flex flex-wrap gap-3 mt-4"></div>
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">📄 Certification Documents</h2>
+                    <input type="file" name="cert_documents" accept=".pdf" multiple class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-green/10 file:text-brand-green hover:file:bg-brand-green/20 cursor-pointer">
+                    <p class="text-xs text-gray-400 mt-2">PDF only — max 10 files</p>
                 </div>
 
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">📄 Certification Documents</h2>
-                    <input type="file" name="cert_documents" accept=".pdf" multiple class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-green/10 file:text-brand-green hover:file:bg-brand-green/20 cursor-pointer">
-                    <p class="text-xs text-gray-400 mt-2">PDF only — one document per certification, max 10 files</p>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">📊 Bulk Import Products (Excel)</h2>
+                        <span class="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded">Beta</span>
+                    </div>
+                    <div class="flex gap-4 items-center">
+                        <input type="file" id="bulkImportInput" accept=".xlsx,.xls" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-purple-100 file:text-purple-700 hover:file:bg-purple-200 cursor-pointer">
+                        <button type="button" onclick="submitBulkImport()" class="px-6 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition whitespace-nowrap">Run Bulk Import</button>
+                    </div>
+                    <div id="bulkImportResult" class="hidden mt-4 p-4 rounded-lg bg-gray-50 text-sm"></div>
                 </div>
 
-                <!-- Target Configuration -->
+                <!-- Target Config -->
                 <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">🎯 Target Configuration</h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -415,12 +595,12 @@ Sturdy export packaging</textarea>
                 </div>
 
                 <div class="flex justify-between">
-                    <button type="button" onclick="switchTab('product')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
+                    <button type="button" onclick="switchTab('extract')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
                     <button type="button" onclick="switchTab('generate')" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium hover:bg-brand-blue/90 transition">Next: Generate →</button>
                 </div>
             </div>
 
-            <!-- ─── TAB 4: GENERATE ─────────────────────────────────── -->
+            <!-- TAB 4: GENERATE -->
             <div id="tab-generate" class="tab-content hidden">
                 <div class="max-w-lg mx-auto text-center py-12">
                     <div id="generateReady">
@@ -451,12 +631,10 @@ Sturdy export packaging</textarea>
                         </div>
                         <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Catalogue Ready!</h2>
                         <p class="text-lg text-gray-500 mb-8">Your premium B2B catalogue has been synthesized and certified.</p>
-                        
                         <div class="space-y-4">
                             <button type="button" onclick="triggerDownload()" class="w-full flex items-center justify-center gap-3 px-8 py-4 bg-green-600 text-white rounded-xl text-lg font-bold hover:bg-green-700 transition-all shadow-xl hover:shadow-green-500/20 active:scale-[0.98]">
                                 ⬇️ Download Catalogue PDF
                             </button>
-                            
                             <p class="text-sm text-gray-400">
                                 Having trouble? <a id="fallbackLink" href="#" class="underline text-blue-500 hover:text-blue-700">Click here to force download</a>
                             </p>
@@ -472,20 +650,23 @@ Sturdy export packaging</textarea>
                         <button type="button" onclick="resetGenerator()" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium">Try Again</button>
                     </div>
                 </div>
-
                 <div class="flex justify-start">
-                    <button type="button" onclick="switchTab('uploads')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
+                    <button type="button" onclick="switchTab('review')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
                 </div>
             </div>
 
         </form>
     </main>
 
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
-    <!-- JAVASCRIPT                                                         -->
-    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- JAVASCRIPT -->
     <script>
         let certCount = 0;
+        let extractionData = null;
+        const FIELD_BADGE = {
+            section: { 'general_info': '📦', 'technical_specs': '🔬', 'logistics': '🚢', 'pricing': '💰', 'description': '📝', 'contacts': '📞' },
+            sourceClass: { 'regex': 'badge-regex', 'rules': 'badge-rules', 'ai': 'badge-ai', 'manual': 'badge-manual' },
+            sourceLabel: { 'regex': 'Regex', 'rules': 'Rules', 'ai': 'AI', 'manual': 'Manual' }
+        };
 
         function switchTab(tab) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -525,10 +706,11 @@ Sturdy export packaging</textarea>
             container.appendChild(row);
         }
 
-        function previewPhotos(input) {
-            const preview = document.getElementById('photoPreview');
+        // ── Extract Tab Photo Preview ─────────────────────────────────────
+        function previewExtractPhotos(input) {
+            const preview = document.getElementById('extractPhotoPreview');
             preview.innerHTML = '';
-            const files = Array.from(input.files).slice(0, 5);
+            const files = Array.from(input.files).slice(0, 10);
             files.forEach(file => {
                 const reader = new FileReader();
                 reader.onload = e => {
@@ -541,23 +723,233 @@ Sturdy export packaging</textarea>
             });
         }
 
-        // Drag-and-drop for photos
-        const dropZone = document.getElementById('photoDropZone');
-        const photoInput = document.getElementById('photoInput');
-
+        const extractDropZone = document.getElementById('extractPhotoDropZone');
+        const extractPhotoInput = document.getElementById('extractPhotoInput');
         ['dragenter', 'dragover'].forEach(evt => {
-            dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+            extractDropZone.addEventListener(evt, e => { e.preventDefault(); extractDropZone.classList.add('dragover'); });
         });
         ['dragleave', 'drop'].forEach(evt => {
-            dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+            extractDropZone.addEventListener(evt, e => { e.preventDefault(); extractDropZone.classList.remove('dragover'); });
         });
-        dropZone.addEventListener('drop', e => {
+        extractDropZone.addEventListener('drop', e => {
             const dt = new DataTransfer();
-            Array.from(e.dataTransfer.files).slice(0, 5).forEach(f => dt.items.add(f));
-            photoInput.files = dt.files;
-            previewPhotos(photoInput);
+            Array.from(e.dataTransfer.files).slice(0, 10).forEach(f => dt.items.add(f));
+            extractPhotoInput.files = dt.files;
+            previewExtractPhotos(extractPhotoInput);
         });
 
+        // ── Extraction Pipeline Runner ────────────────────────────────────
+        async function runExtraction() {
+            const files = extractPhotoInput.files;
+            if (!files.length) {
+                alert('Please upload at least one product photo first.');
+                return;
+            }
+
+            const btn = document.getElementById('runExtractBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Extracting...';
+            btn.classList.remove('shadow-lg', 'shadow-brand-blue/25');
+
+            const progress = document.getElementById('extractProgress');
+            progress.classList.remove('hidden');
+            const resultsDiv = document.getElementById('extractResults');
+            resultsDiv.classList.add('hidden');
+
+            // Animate steps
+            const steps = ['ocr', 'regex', 'rules', 'ai', 'merge', 'validate'];
+            let currentStep = 0;
+            const stepEls = {};
+            steps.forEach(s => { stepEls[s] = progress.querySelector(`[data-step="${s}"]`); });
+
+            function advanceStep() {
+                if (currentStep > 0) {
+                    const prev = stepEls[steps[currentStep - 1]];
+                    if (prev) { prev.classList.remove('active'); prev.classList.add('done'); prev.querySelector('.step-icon').textContent = '✓'; }
+                }
+                if (currentStep < steps.length) {
+                    const cur = stepEls[steps[currentStep]];
+                    if (cur) { cur.classList.add('active'); cur.querySelector('.step-icon').textContent = '◉'; }
+                }
+                currentStep++;
+            }
+            advanceStep(); // Mark OCR active
+
+            try {
+                const fd = new FormData();
+                for (const file of files) {
+                    fd.append('product_photos', file);
+                }
+
+                const response = await fetch('/api/v1/catalogue/extract', {
+                    method: 'POST',
+                    body: fd,
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Extraction failed');
+                }
+
+                extractionData = await response.json();
+
+                // Advance all remaining steps
+                while (currentStep < steps.length) {
+                    advanceStep();
+                }
+
+                // Mark last step done
+                const last = stepEls[steps[steps.length - 1]];
+                if (last) { last.classList.remove('active'); last.classList.add('done'); last.querySelector('.step-icon').textContent = '✓'; }
+
+                // Show results
+                showExtractionResults(extractionData);
+
+                // Pre-fill review tab fields
+                prefillReviewFields(extractionData);
+
+                // Pre-fill quick fields on extract tab
+                prefillQuickFields(extractionData);
+
+            } catch (err) {
+                while (currentStep < steps.length) {
+                    const cur = stepEls[steps[currentStep]];
+                    if (cur) { cur.classList.remove('active'); cur.querySelector('.step-icon').textContent = '✗'; cur.style.color = '#dc2626'; }
+                    currentStep++;
+                }
+                alert('Extraction failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Extract Product Data';
+                btn.classList.add('shadow-lg', 'shadow-brand-blue/25');
+            }
+        }
+
+        function showExtractionResults(data) {
+            const resultsDiv = document.getElementById('extractResults');
+            resultsDiv.classList.remove('hidden');
+
+            const badge = document.getElementById('overallConfidenceBadge');
+            badge.textContent = `Overall Confidence: ${(data.overall_confidence * 100).toFixed(0)}%`;
+
+            const summary = document.getElementById('extractedFieldsSummary');
+            summary.innerHTML = '';
+            const fieldEntries = Object.entries(data.fields || {});
+            for (const [key, field] of fieldEntries.slice(0, 12)) {
+                const div = document.createElement('div');
+                div.className = 'text-xs p-2 bg-gray-50 rounded-lg border border-gray-100';
+                const label = key.split('.').pop().replace(/_/g, ' ');
+                const sourceClass = FIELD_BADGE.sourceClass[field.source] || 'bg-gray-100 text-gray-600';
+                div.innerHTML = `
+                    <div class="font-medium text-gray-900 capitalize truncate" title="${label}">${label}</div>
+                    <div class="text-gray-600 truncate" title="${field.value || ''}">${field.value || '<span class="text-gray-400 italic">empty</span>'}</div>
+                    <div class="flex gap-1 mt-1">
+                        <span class="${sourceClass} px-1.5 py-0.5 rounded font-medium">${(FIELD_BADGE.sourceLabel[field.source] || field.source)}</span>
+                        <span class="bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">${(field.confidence * 100).toFixed(0)}%</span>
+                    </div>
+                `;
+                summary.appendChild(div);
+            }
+            if (fieldEntries.length > 12) {
+                const more = document.createElement('div');
+                more.className = 'col-span-full text-xs text-gray-400 text-center';
+                more.textContent = `+ ${fieldEntries.length - 12} more fields in Review tab`;
+                summary.appendChild(more);
+            }
+
+            // Missing fields warning
+            const missing = document.getElementById('missingFieldsWarning');
+            if (data.missing_fields && data.missing_fields.length > 0) {
+                missing.classList.remove('hidden');
+                missing.innerHTML = `<strong>⚠️ ${data.missing_fields.length} fields not extracted:</strong> ${data.missing_fields.map(f => f.split('.').pop().replace(/_/g, ' ')).join(', ')}`;
+            } else {
+                missing.classList.add('hidden');
+            }
+        }
+
+        function prefillQuickFields(data) {
+            const map = {
+                'general_info.product_name': 'quick_product_name_fr',
+                'general_info.brand': 'quick_brand',
+                'general_info.hs_code': 'quick_hs_code',
+                'general_info.origin': 'quick_country_of_origin',
+                'technical_specs.net_weight': 'quick_net_weight',
+                'technical_specs.dimensions': 'quick_dimensions',
+                'technical_specs.composition': 'quick_composition',
+                'technical_specs.ingredients': 'quick_composition',
+                'technical_specs.storage_conditions': 'quick_storage_conditions',
+                'contacts.email': 'quick_email',
+                'contacts.phone': 'quick_phone',
+                'contacts.website': 'quick_website',
+            };
+            for (const [field, elId] of Object.entries(map)) {
+                const f = data.fields?.[field];
+                if (f && f.value) {
+                    const el = document.getElementById(elId);
+                    if (el && !el.value) el.value = typeof f.value === 'string' ? f.value : JSON.stringify(f.value);
+                }
+            }
+            // Copy SKU from product_name if available
+            if (data.fields?.['general_info.product_name']?.value) {
+                const sku = document.getElementById('quick_product_sku');
+                if (sku && !sku.value) {
+                    sku.value = data.fields['general_info.product_name'].value.substring(0, 20).toUpperCase().replace(/\s+/g, '-');
+                }
+            }
+        }
+
+        function prefillReviewFields(data) {
+            const map = {
+                'general_info.product_name': 'rv_product_name_fr',
+                'general_info.brand': 'rv_brand',
+                'general_info.hs_code': 'rv_hs_code',
+                'general_info.origin': 'rv_country_of_origin',
+                'general_info.certifications': null,
+                'technical_specs.composition': 'rv_composition',
+                'technical_specs.ingredients': 'rv_composition',
+                'technical_specs.net_weight': 'rv_net_weight',
+                'technical_specs.dimensions': 'rv_dimensions',
+                'technical_specs.storage_conditions': 'rv_storage_conditions',
+                'logistics.packaging': 'rv_packaging_type',
+                'pricing.price': 'rv_price_indicative',
+                'pricing.currency': 'rv_price_currency',
+                'pricing.MOQ': 'rv_moq',
+                'contacts.email': 'rv_commercial_contact_email',
+                'contacts.phone': 'rv_commercial_contact_phone',
+                'contacts.website': null,
+                'quality_norms': 'rv_quality_norms',
+            };
+
+            for (const [field, elId] of Object.entries(map)) {
+                const f = data.fields?.[field];
+                if (f && f.value && elId) {
+                    const el = document.getElementById(elId);
+                    if (el && !el.value) {
+                        el.value = typeof f.value === 'string' ? f.value : JSON.stringify(f.value);
+                    }
+                    // Show badge
+                    const badge = el?.closest('div')?.querySelector('.field-badge');
+                    if (badge) {
+                        badge.classList.remove('hidden');
+                        const src = f.source || 'manual';
+                        badge.className = `field-badge text-xs px-2 py-0.5 rounded-full mt-1 inline-block ${FIELD_BADGE.sourceClass[src] || 'bg-gray-100 text-gray-600'}`;
+                        badge.textContent = `${(FIELD_BADGE.sourceLabel[src] || src)} · ${(f.confidence * 100).toFixed(0)}%`;
+                    }
+                }
+            }
+
+            // Update review confidence badge
+            const confBadge = document.getElementById('reviewConfidence');
+            if (data.overall_confidence) {
+                confBadge.textContent = `Extraction Confidence: ${(data.overall_confidence * 100).toFixed(0)}%`;
+                confBadge.classList.remove('bg-gray-100');
+                if (data.overall_confidence >= 0.7) confBadge.classList.add('bg-green-100', 'text-green-700');
+                else if (data.overall_confidence >= 0.4) confBadge.classList.add('bg-amber-100', 'text-amber-700');
+                else confBadge.classList.add('bg-red-100', 'text-red-700');
+            }
+        }
+
+        // ── Generate helpers ──────────────────────────────────────────────
         function gatherCheckboxValues(name) {
             return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
         }
@@ -581,10 +973,45 @@ Sturdy export packaging</textarea>
             return certs;
         }
 
+        async function submitBulkImport() {
+            const fileInput = document.getElementById('bulkImportInput');
+            const resultDiv = document.getElementById('bulkImportResult');
+            if (!fileInput.files.length) {
+                alert('Please select an Excel file to upload.');
+                return;
+            }
+            const file = fileInput.files[0];
+            const fd = new FormData();
+            fd.append('file', file);
+            const companyName = document.querySelector('input[name="company_name"]').value;
+            const companyId = "demo-company-bulk";
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = '<div class="flex items-center text-gray-600"><div class="w-4 h-4 border-2 border-purple-600 border-t-transparent rounded-full spinner mr-2"></div> Uploading and processing...</div>';
+            try {
+                const response = await fetch(`/api/v1/bulk-import?company_id=${companyId}`, {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-Internal-Access': 'super-secret-internal-key-123' }
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || 'Import failed');
+                let html = `<div class="text-green-600 font-bold mb-2">Import completed successfully!</div>`;
+                html += `<div>Total rows processed: ${data.total_processed}</div>`;
+                html += `<div>Successfully imported: ${data.total_imported}</div>`;
+                if (data.total_failed > 0) {
+                    html += `<div class="text-red-500 font-bold mt-2">Failed rows: ${data.total_failed}</div>`;
+                    html += `<ul class="list-disc pl-5 mt-1 text-red-600 text-xs overflow-y-auto max-h-32">`;
+                    data.errors.forEach(err => { html += `<li>${err}</li>`; });
+                    html += `</ul>`;
+                }
+                resultDiv.innerHTML = html;
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="text-red-500 font-bold">Error: ${err.message}</div>`;
+            }
+        }
+
         async function submitForm() {
             const form = document.getElementById('catalogueForm');
-            
-            // Trigger native browser validation (respects 'required' attributes)
             if (!form.reportValidity()) {
                 const firstInvalid = form.querySelector(':invalid');
                 if (firstInvalid) {
@@ -596,18 +1023,6 @@ Sturdy export packaging</textarea>
             }
 
             const fd = new FormData(form);
-
-            // Double check critical fields before sending
-            if (!fd.get('product_sku')) {
-                const skuInput = document.getElementsByName('product_sku')[0];
-                if (skuInput && skuInput.value) {
-                    fd.set('product_sku', skuInput.value);
-                } else {
-                    showError('product_sku: Field required');
-                    switchTab('product');
-                    return;
-                }
-            }
 
             // Add JSON-encoded complex fields
             fd.set('company_served_markets', JSON.stringify(gatherCheckboxValues('served_markets')));
@@ -621,18 +1036,21 @@ Sturdy export packaging</textarea>
             fd.set('export_arguments_fr', JSON.stringify(textareaToList('export_arguments_fr')));
             fd.set('export_arguments_en', JSON.stringify(textareaToList('export_arguments_en')));
 
-            // Remove checkbox fields (already serialized as JSON)
+            // Remove raw checkbox/cert fields
             fd.delete('served_markets');
             fd.delete('incoterms');
             fd.delete('ports');
             fd.delete('target_mkts');
             fd.delete('target_langs');
-
-            // Remove cert row fields
             for (const key of [...fd.keys()]) {
                 if (key.startsWith('cert_name_') || key.startsWith('cert_body_') || key.startsWith('cert_status_') || key.startsWith('cert_valid_')) {
                     fd.delete(key);
                 }
+            }
+
+            // Attach extraction session ID if we have one
+            if (extractionData?.extraction_session_id) {
+                fd.set('extraction_session_id', extractionData.extraction_session_id);
             }
 
             // Show progress
@@ -640,8 +1058,7 @@ Sturdy export packaging</textarea>
             document.getElementById('generateProgress').classList.remove('hidden');
 
             try {
-                const response = await fetch('/api/v1/catalogue/generate', { method: 'POST', body: fd });
-
+                const response = await fetch('/api/v1/generate', { method: 'POST', body: fd });
                 if (!response.ok) {
                     const err = await response.json();
                     let errMsg = 'Validation failed';
@@ -654,10 +1071,8 @@ Sturdy export packaging</textarea>
                     }
                     throw new Error(errMsg);
                 }
-
                 const data = await response.json();
                 pollJob(data.job_id);
-
             } catch (err) {
                 showError(err.message);
             }
@@ -668,26 +1083,19 @@ Sturdy export packaging</textarea>
         async function pollJob(jobId) {
             const interval = setInterval(async () => {
                 try {
-                    const res = await fetch(`/api/v1/catalogue/jobs/${jobId}`);
+                    const res = await fetch(`/api/v1/jobs/${jobId}`);
                     if (!res.ok) throw new Error('Polling failed');
                     const data = await res.json();
-
                     document.getElementById('progressBar').style.width = data.progress + '%';
                     document.getElementById('progressPercent').textContent = data.progress + '%';
                     document.getElementById('progressStep').textContent = data.current_step || 'Processing...';
-
                     if (data.status === 'completed') {
                         clearInterval(interval);
                         activeDownloadUrl = data.download_url;
-
-                        // Build absolute URL for the fallback <a> link
                         const absDownloadUrl = new URL(data.download_url, window.location.origin).href;
-
                         document.getElementById('generateProgress').classList.add('hidden');
                         document.getElementById('generateComplete').classList.remove('hidden');
                         document.getElementById('fallbackLink').href = absDownloadUrl;
-
-                        // Scroll to the success UI
                         document.getElementById('generateComplete').scrollIntoView({ behavior: 'smooth', block: 'center' });
                     } else if (data.status === 'failed') {
                         clearInterval(interval);
@@ -699,12 +1107,38 @@ Sturdy export packaging</textarea>
             }, 1500);
         }
 
-        function triggerDownload() {
+        async function triggerDownload() {
             if (!activeDownloadUrl) return;
             const fullUrl = new URL(activeDownloadUrl, window.location.origin).href;
-            // Using window.location.assign is the most reliable method in Chrome 
-            // for local server downloads to respect Content-Disposition headers.
-            window.location.assign(fullUrl);
+            try {
+                const res = await fetch(fullUrl);
+                if (res.status === 403) {
+                    const data = await res.json();
+                    if (data.detail && data.detail.error_type === "validation_required") {
+                        alert(`⚠️ VALIDATION REQUIRED\nCompleteness Score: ${data.detail.completeness_score}%\n\nThe following critical fields are missing:\n- ${data.detail.missing_critical.join('\n- ')}`);
+                        return;
+                    }
+                }
+                if (!res.ok) throw new Error(`Download failed with status: ${res.status}`);
+                let filename = "catalogue.pdf";
+                const disposition = res.headers.get('Content-Disposition');
+                if (disposition && disposition.indexOf('attachment') !== -1) {
+                    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                    const matches = filenameRegex.exec(disposition);
+                    if (matches != null && matches[1]) { filename = matches[1].replace(/['"]/g, ''); }
+                }
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                alert("Download Error: " + err.message);
+            }
         }
 
         function showError(message) {
@@ -719,7 +1153,7 @@ Sturdy export packaging</textarea>
             document.getElementById('generateReady').classList.remove('hidden');
         }
 
-        // --- DEMO AUTO-FILL (El Mordjene) ---
+        // ── DEMO AUTO-FILL ────────────────────────────────────────────────
         function fillDemoData() {
             const data = {
                 company_name: "Sarl CEBON",
@@ -727,11 +1161,10 @@ Sturdy export packaging</textarea>
                 company_tagline: "The Authentic Taste of Algerian Confectionery",
                 company_main_activity: "Production of premium spreads and chocolate products",
                 company_export_years: "12",
-                company_history: "Founded in 1997, Sarl CEBON has become a leader in the Algerian food industry. Our flagship brand, El Mordjene, is celebrated for its quality and unique taste, winning 'Product of the Year' multiple times.",
+                company_history: "Founded in 1997, Sarl CEBON has become a leader in the Algerian food industry. Our flagship brand, El Mordjene, is celebrated for its quality and unique taste.",
                 company_industrial_capacity: "Modern production lines with a capacity of 50 tons per day.",
                 company_quality_vision: "To provide the highest quality confectionery products to international markets.",
                 company_esg_commitments: "Reducing plastic usage by 20% by 2025 and sourcing sustainable vegetable oils.",
-                
                 product_name_fr: "El Mordjene - Pâte à tartiner aux noisettes grillées",
                 product_name_en: "El Mordjene - Roasted Hazelnut Spread",
                 product_sku: "EL-MORDJ-CR-350",
@@ -740,17 +1173,10 @@ Sturdy export packaging</textarea>
                 country_of_origin: "Algeria",
                 description_fr: "Une pâte à tartiner onctueuse avec 13% de noisettes grillées sélectionnées. Sans gluten et sans huile de palme hydrogénée.",
                 description_en: "A smooth, creamy spread made with 13% selected roasted hazelnuts. Gluten-free and contains no hydrogenated palm oil.",
-                buyer_benefits_en: "High hazelnut content (13%)\nGluten-free certified\nAward-winning taste profile\nPremium glass packaging",
-                export_arguments_en: "Direct export from Algiers\nPreferential tariffs under EU-Algeria agreement\nFlexible MOQ for new distributors",
-                
                 composition: "Sugar, vegetable oil, hazelnuts (13%), skimmed milk powder (8.7%), cocoa powder, emulsifier: lecithin, natural vanilla flavoring.",
                 net_weight: "350g",
-                gross_weight: "580g",
                 storage_conditions: "Store in a cool, dry place between 18°C and 22°C.",
                 quality_norms: "ISO 22000, HACCP, GLUTEN-FREE",
-                applicable_norms: "Codex Alimentarius",
-                shelf_life: "18 Months",
-                
                 packaging_type: "Glass Jar with Security Seal",
                 units_per_carton: "12",
                 cartons_per_pallet: "72",
@@ -759,17 +1185,14 @@ Sturdy export packaging</textarea>
                 price_indicative: "2.45",
                 payment_conditions: "30% advance, 70% against documents",
                 lead_time_days: "15",
-                
                 commercial_contact_name: "Yasmine Benali",
                 commercial_contact_email: "export@cebon.dz",
                 commercial_contact_phone: "+213 555 12 34 56"
             };
-
             for (const [name, value] of Object.entries(data)) {
                 const el = document.querySelector(`[name="${name}"]`);
                 if (el) el.value = value;
             }
-
             const checks = {
                 served_markets: ['EU', 'Gulf', 'Africa'],
                 incoterms: ['EXW', 'FOB', 'CIF'],
@@ -777,7 +1200,6 @@ Sturdy export packaging</textarea>
                 target_langs: ['FR', 'EN'],
                 target_mkts: ['EU', 'Gulf']
             };
-
             for (const [name, values] of Object.entries(checks)) {
                 document.querySelectorAll(`input[name="${name}"]`).forEach(cb => {
                     cb.checked = values.includes(cb.value);
@@ -785,11 +1207,29 @@ Sturdy export packaging</textarea>
             }
         }
 
-        // Auto-fill on load
         window.addEventListener('DOMContentLoaded', () => {
             const coName = document.querySelector('input[name="company_name"]');
             if (coName && (coName.value === "Sarl CEBON" || coName.value === "")) {
                 fillDemoData();
+                // Also pre-fill review tab fields from demo data
+                const quickMap = {
+                    'quick_product_name_fr': 'rv_product_name_fr',
+                    'quick_product_sku': 'rv_product_sku',
+                    'quick_brand': 'rv_brand',
+                    'quick_hs_code': 'rv_hs_code',
+                    'quick_country_of_origin': 'rv_country_of_origin',
+                    'quick_composition': 'rv_composition',
+                    'quick_net_weight': 'rv_net_weight',
+                    'quick_storage_conditions': 'rv_storage_conditions',
+                };
+                for (const [quickId, rvId] of Object.entries(quickMap)) {
+                    const quickEl = document.getElementById(quickId);
+                    const rvEl = document.getElementById(rvId);
+                    if (quickEl && quickEl.value && rvEl && !rvEl.value) {
+                        rvEl.value = quickEl.value;
+                    }
+                }
+                document.getElementById('rv_product_name_en').value = "El Mordjene - Roasted Hazelnut Spread";
             }
         });
     </script>
