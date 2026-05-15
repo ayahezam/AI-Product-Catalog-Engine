@@ -17,6 +17,7 @@ import time
 from abc import ABC, abstractmethod
 from typing import Optional, Tuple
 
+import numpy as np
 import requests
 
 try:
@@ -331,7 +332,6 @@ class PaddleOCREngine(OCREngine):
             self._model = PaddleOCR(
                 use_angle_cls=True,  # Detect text rotation
                 lang=self.lang,
-                use_gpu=False,  # Set to True if CUDA available
             )
         return self._model
 
@@ -341,9 +341,9 @@ class PaddleOCREngine(OCREngine):
             raise RuntimeError("PaddleOCR not installed")
 
         try:
-            # Convert bytes to PIL Image
+            # Convert bytes to numpy array (PIL image)
             img = PILImage.open(io.BytesIO(image_bytes))
-            img_array = list(img.getdata())
+            img_array = np.array(img)
 
             logger.debug("[%s] Starting extraction for %s", self.name(), filename)
 
@@ -354,12 +354,11 @@ class PaddleOCREngine(OCREngine):
             text_lines = []
             confidences = []
 
-            if results:
-                for line in results:
-                    for word_data in line:
-                        text, conf = word_data[1], word_data[2]
-                        text_lines.append(text)
-                        confidences.append(conf)
+            if results and results[0]:
+                for line in results[0]:
+                    text, conf = line[1]
+                    text_lines.append(text)
+                    confidences.append(conf)
 
             text = " ".join(text_lines)
             avg_confidence = sum(confidences) / len(confidences) if confidences else 0.5

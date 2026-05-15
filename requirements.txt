@@ -35,13 +35,17 @@ pypdf
 
 # --- Image Processing + OCR (Vision/Extraction module) ----------------------
 Pillow>=10.0.0,<11          # streamlit 1.37 requires Pillow<11
-opencv-python>=4.8.0,<4.10 # 4.10+ requires numpy>=2, conflicts with gensim/numba
-opencv-contrib-python>=4.8.0,<4.10
+opencv-python>=4.8.0
+opencv-contrib-python>=4.8.0
 numpy>=1.24.0,<2.0          # gensim 4.3 requires numpy<2.0; numba requires <2.1
 scipy>=1.7.0,<1.14.0        # gensim 4.3 requires scipy<1.14.0
 pytesseract>=0.3.10
-paddleocr>=2.7.0
+paddleocr==3.5.0
+paddlex[ocr-core]==3.5.1
 requests>=2.31.0
+
+# --- Pipeline / Flask (OCR extraction UI) ------------------------------------
+flask>=3.0
 
 # --- AI APIs (Vision + Catalogue + Translation) ------------------------------
 google-genai>=0.3.0          # Extraction module (modules/vision)
@@ -55,12 +59,11 @@ langdetect                   # Translation module language detection
 chromadb>=0.5.0
 python-frontmatter
 sentence-transformers
-# ChromaDB + OpenTelemetry — pin together (Anaconda often ships mismatched wheels;
-# error: cannot import name '_ON_EMIT_RECURSION_COUNT_KEY' from opentelemetry.context).
-# mistralai may warn about semantic-conventions<0.61; runtime is usually fine with 0.62b1.
-opentelemetry-api==1.41.1
-opentelemetry-sdk==1.41.1
-opentelemetry-semantic-conventions==0.62b1
+# ChromaDB + OpenTelemetry — pin together
+opentelemetry-api>=1.39.0
+opentelemetry-sdk>=1.39.0
+# Must be <0.61 to stay compatible with mistralai
+opentelemetry-semantic-conventions>=0.60b1,<0.61
 
 # --- Shared utilities --------------------------------------------------------
 python-dotenv>=1.0.0
