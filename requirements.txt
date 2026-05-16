@@ -61,6 +61,8 @@ langdetect                   # Translation module language detection
 chromadb==1.5.0
 python-frontmatter
 sentence-transformers
+# Pinned to 0.22.x — 0.23.1 broke transformers' requirement of <=0.23.0
+tokenizers~=0.22.2
 # OpenTelemetry — stay at 1.41.x (chromadb 1.5.0 compatible)
 opentelemetry-api>=1.41.0
 opentelemetry-sdk>=1.41.0
