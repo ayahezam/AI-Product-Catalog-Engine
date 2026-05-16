@@ -15,6 +15,7 @@ _EMPTY_OUTPUT = {
         "origin": "",
         "hs_code": "",
         "certifications": [],
+        "expiry_date": "",
     },
     "technical_specs": {
         "ingredients": "",
@@ -59,6 +60,7 @@ _REGEX_MAP = {
     "website": ("contacts", "website"),
     "hs_code": ("general_info", "hs_code"),
     "dimensions": ("technical_specs", "dimensions"),
+    "price": ("pricing", "price"),
 }
 
 _RULE_MAP = {
@@ -68,6 +70,8 @@ _RULE_MAP = {
     "brand": ("general_info", "brand"),
     "certifications": ("general_info", "certifications"),
     "packaging": ("logistics", "packaging"),
+    "weight_by_keyword": ("technical_specs", "net_weight"),
+    "expiry_date": ("general_info", "expiry_date"),
 }
 
 

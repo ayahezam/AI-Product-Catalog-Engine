@@ -156,35 +156,55 @@ def run_extraction_pipeline(
     # Stage 7: Validate and score
     validated = validate_and_score(merged)
 
-    # Stage 7b: Discard AI values that don't appear in OCR text (hallucination guard)
+    # Stage 7b: Hallucination guard — only strictly guard fields prone to hallucination (hs_code, price).
+    # For most fields, trust AI since it reads the image directly (OCR may miss things).
     ocr_lower = clean_ocr.lower()
     metadata = validated.setdefault("metadata", {})
     sources = metadata.get("sources", {})
     confidence_scores = metadata.get("confidence_score", {})
-    for section, keys in [
-        ("general_info", ["hs_code", "product_name", "brand", "origin"]),
-        ("technical_specs", ["net_weight", "dimensions", "storage_conditions", "ingredients"]),
-        ("logistics", ["packaging"]),
-        ("pricing", ["price", "currency", "MOQ"]),
-        ("contacts", ["email", "phone", "website"]),
+    for section, key, strict in [
+        ("general_info", "hs_code", True),
+        ("general_info", "product_name", False),
+        ("general_info", "brand", False),
+        ("general_info", "origin", False),
+        ("technical_specs", "net_weight", False),
+        ("technical_specs", "dimensions", False),
+        ("technical_specs", "storage_conditions", False),
+        ("technical_specs", "ingredients", False),
+        ("logistics", "packaging", False),
+        ("pricing", "price", True),
+        ("pricing", "currency", False),
+        ("pricing", "MOQ", False),
+        ("contacts", "email", False),
+        ("contacts", "phone", False),
+        ("contacts", "website", False),
     ]:
-        for key in keys:
-            dotted = f"{section}.{key}"
-            if sources.get(dotted) == "ai":
-                value = validated.get(section, {}).get(key)
-                if value is None or value == "" or value == []:
+        dotted = f"{section}.{key}"
+        if sources.get(dotted) == "ai":
+            value = validated.get(section, {}).get(key)
+            if value is None or value == "" or value == []:
+                continue
+            if isinstance(value, str):
+                val_lower = value.lower().strip()
+                if not val_lower:
                     continue
-                if isinstance(value, str):
-                    val_lower = value.lower().strip()
-                    if val_lower and val_lower not in ocr_lower and len(val_lower) > 3:
+                if strict:
+                    if val_lower not in ocr_lower and len(val_lower) > 3:
                         warnings.append(f"AI hallucination guard: '{dotted}' value '{value}' not found in OCR text — discarding")
                         validated[section][key] = "" if key != "certifications" else []
                         sources.pop(dotted, None)
                         confidence_scores.pop(dotted, None)
-                elif isinstance(value, list):
-                    filtered = [v for v in value if isinstance(v, str) and v.lower().strip() in ocr_lower]
-                    if filtered != value:
-                        validated[section][key] = filtered if filtered else ([] if key == "certifications" else "")
+                        continue
+                # For non-strict fields, just note it but keep the value
+                elif val_lower not in ocr_lower and len(val_lower) > 3:
+                    warnings.append(f"AI value for '{dotted}' not found in OCR text — may come from image alone (keeping)")
+                    # Optionally reduce confidence slightly
+                    if dotted in confidence_scores:
+                        confidence_scores[dotted] = max(0.5, confidence_scores[dotted] * 0.9)
+            elif isinstance(value, list):
+                filtered = [v for v in value if isinstance(v, str) and v.lower().strip() in ocr_lower]
+                if filtered != value:
+                    validated[section][key] = filtered if filtered else ([] if key == "certifications" else "")
 
     # Stage 8: Flatten to dotted fields with {value, confidence, source}
     fields: dict[str, ExtractedField] = {}
