@@ -231,7 +231,8 @@ def ingest_documents(docs_dir: Path | str) -> dict:
     total_files = 0
     errors = []
 
-    for file_path in sorted(docs_path.rglob("*.txt")):
+    all_files = list(docs_path.rglob("*.txt")) + list(docs_path.rglob("*.md"))
+    for file_path in sorted(all_files):
         total_files += 1
         try:
             post = frontmatter.load(str(file_path))
@@ -564,6 +565,46 @@ def retrieve_context(
                 "source_url": meta.get("source_url", ""),
                 "confidence": meta.get("confidence", "unknown"),
             })
+
+    # ── Fallback if strict confidence filter yields 0 results ──────────
+    if not chunks and min_confidence in ["high", "medium"]:
+        logger.info("rag_search_fallback", query=query, reason="Zero results with strict confidence filter")
+        
+        # Strip out the confidence filter but keep others
+        fallback_clauses = [c for c in where_clauses if "confidence" not in c]
+        fallback_filter = None
+        if len(fallback_clauses) == 1:
+            fallback_filter = fallback_clauses[0]
+        elif len(fallback_clauses) > 1:
+            fallback_filter = {"$and": fallback_clauses}
+            
+        try:
+            fallback_results = collection.query(
+                query_texts=[query],
+                n_results=3,  # Top-3 regardless
+                where=fallback_filter,
+                include=["documents", "metadatas", "distances"],
+            )
+            
+            if fallback_results and fallback_results.get("documents") and fallback_results["documents"][0]:
+                for doc, meta, dist in zip(
+                    fallback_results["documents"][0],
+                    fallback_results["metadatas"][0],
+                    fallback_results["distances"][0],
+                ):
+                    score = 1 / (1 + dist)
+                    if score < MIN_RELEVANCE_SCORE:
+                        continue
+                        
+                    chunks.append({
+                        "content": doc,
+                        "metadata": meta,
+                        "relevance_score": round(score, 3),
+                        "source_url": meta.get("source_url", ""),
+                        "confidence": "low_confidence_fallback",
+                    })
+        except Exception as e:
+            logger.warning("rag_fallback_query_failed", error=str(e))
 
     logger.info(
         "rag_search_complete",
