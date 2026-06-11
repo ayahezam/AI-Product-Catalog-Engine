@@ -1,4 +1,0 @@
-Starting debug script
-Importing main...
-Imported main successfully!
-Finished debug script
