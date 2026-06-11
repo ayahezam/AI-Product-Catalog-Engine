@@ -465,6 +465,12 @@ Duration: {report['duration_seconds']}s
 # RETRIEVAL
 # ═══════════════════════════════════════════════════════════════════════════
 
+QUERY_CATEGORY_HINTS = {
+    "reach": "eu_chemical_regulations",
+    "svhc": "eu_chemical_regulations",
+    "echa": "eu_chemical_regulations",
+}
+
 def retrieve_context(
     query: str,
     n_results: int = 5,
@@ -477,6 +483,14 @@ def retrieve_context(
     """
     Retrieves relevant knowledge chunks for a given query.
     """
+    # Apply category routing hint if no explicit category is provided
+    if not filter_category:
+        lower_query = query.lower()
+        for hint_word, hint_category in QUERY_CATEGORY_HINTS.items():
+            if hint_word in lower_query:
+                filter_category = hint_category
+                break
+
     settings = get_settings()
     client = get_chroma_client()
     emb_fn = get_embedding_function()
