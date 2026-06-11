@@ -1,0 +1,13 @@
+---
+TITLE: HS Chapter 09 - Coffee, Tea, Maté and Spices
+MARKET: global
+CATEGORY: customs
+LANGUAGE: en
+---
+HS Chapter 09 covers coffee, tea, maté and spices.
+Common Algerian Export Codes:
+- 0904: Pepper of the genus Piper; dried or crushed or ground fruits of the genus Capsicum or of the genus Pimenta.
+- 0909: Seeds of anise, badian, fennel, coriander, cumin or caraway; juniper berries.
+- 0910: Ginger, saffron, turmeric (curcuma), thyme, bay leaves, curry and other spices.
+Trade Dynamics: Algeria exports various spices, herbs, and spice mixes (like Ras el Hanout). 
+Compliance Note: Spices are highly scrutinized by EU and US authorities for pesticide residues, mycotoxins, heavy metals, and adulteration (e.g., Sudan red dyes). Phytosanitary certificates are strictly required.

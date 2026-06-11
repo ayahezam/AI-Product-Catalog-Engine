@@ -1,0 +1,68 @@
+---
+chunk_id: codex_stan_1_1985_08
+title: Codex Alimentarius General Standard for Food Labelling (CODEX STAN 1-1985)
+    (Part 8/14)
+category: codex
+document_type: standard
+chunk_type: mandatory_requirement
+market: global
+language: en
+source_type: official_extract
+source_url: https://www.fao.org/fao-who-codexalimentarius/codex-texts/list-standards/en/
+authority: FAO/WHO Codex Alimentarius Commission
+authority_level: official_standard
+publication_date: 1985-01
+last_verified: 2023-11
+regulation_version: Rev. 2019
+status: active
+confidence: high
+embedding_priority: critical
+use_in_sections:
+    - commercial_description
+    - compliance
+    - buyer_benefits
+scoring_hints: Flag if EU or Gulf-targeted food product has no labelling standard
+    cited; positive signal if CODEX STAN 1-1985 or equivalent national standard is
+    referenced
+---
+
+NAME OF CLASSES CLASS NAMES
+Refined oils other than olive  'Oil' together with either the term 'vegetable' or 'animal', 
+qualified by the term 'hydrogenated' or' partially-hydrogenated', 
+Refined fats 'Fat' together with either, the term 'vegetable' or 'animal', as 
+Starches, other than chemically modified starches 'Starch' 
+All species of fish where the fish constitutes an ingredient of another 
+food and provided that the labelling and presentation of such food 
+does not refer to a specific species of fish 
+All types of poultrymeat where such meat constitutes an ingredient of 
+another food and provided that the labelling and presentation of such 
+a food does not refer to a specific type of poultrymeat 
+All types of cheese where the cheese or mixture of cheeses 
+constitutes an ingredient of another food and provided that the 
+labelling and presentation of such food does not refer to a specific 
+type of cheese 
+All spices and spice extracts not exceeding 2% by weight either 
+singly or in combination in the food 
+'Spice', 'spices', or 'mixed spices', as appropriate 
+All herbs or parts of herbs not exceeding 2% by weight either singly 
+or in combination in the food 
+'Herbs' or 'mixed herbs', as appropriate 
+All types of gum preparations used in the manufacture of gum base 
+for chewing gum 
+All types of sucrose 'Sugar' 
+Anhydrous dextrose and dextrose monohydrate 'Dextrose' or 'glucose' 
+All types of caseinates 'Caseinates' 
+Milk products containing a minimum of 50% of milk protein (m/m) in 
+dry matter * 
+Press, expeller or refined cocoa butter 'Cocoa butter' 
+All crystallized fruit not exceeding 10% of the weight of the food 'Crystallized fruit' 
+*Calculation of milk protein content : Kjeldahl nitrogen × 6.38
+
+4.2.3.2 Notwithstanding the pr ovision set out in Section 4.2.3.1, pork fat, lard and beef fat shall always be declared by 
+their specific names.
+
+4 Labelling of Prepackaged Foods (CODEX STAN 1-1985)
+
+4.2.3.3 For food additives falli ng in the respective classes and appearing in lists of food additives permitted for use in 
+foods, the following functional classes shall be used together with the specific name or recognized numerical 
+identification such as the Codex International Number ing System (CAC/GL 36-1989) as required by national

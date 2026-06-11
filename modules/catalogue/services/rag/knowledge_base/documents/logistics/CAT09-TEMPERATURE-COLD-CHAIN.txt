@@ -1,0 +1,27 @@
+---
+chunk_id: CAT09-TEMPERATURE-COLD-CHAIN
+title: Cold Chain and Temperature Control
+category: logistics
+market: global
+jurisdiction: international
+language: en
+source_type: official_guideline
+source_trust_level: high
+embedding_priority: medium
+retrieval_summary: "Frozen: -18C. Chilled: 0-4C. Ambient: 15-25C. \nGulf Warning:\
+  \ 45C+ summers require reefer/climate-control even for ambient...."
+retrieval_intents:
+- compliance_validation
+- catalogue_scoring
+- cat-09
+retrieval_keywords:
+- cold_chain
+- temperature_control
+- reefer
+- gulf_logistics
+- global
+scoring_signals: Flag sensitive items (chocolate/oils) for Gulf without control.
+---
+
+Frozen: -18C. Chilled: 0-4C. Ambient: 15-25C. 
+Gulf Warning: 45C+ summers require reefer/climate-control even for ambient.

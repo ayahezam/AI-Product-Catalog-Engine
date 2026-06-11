@@ -1,0 +1,54 @@
+---
+chunk_id: codex_stan_1_1985_13
+title: Codex Alimentarius General Standard for Food Labelling (CODEX STAN 1-1985)
+    (Part 13/14)
+category: codex
+document_type: standard
+chunk_type: mandatory_requirement
+market: global
+language: en
+source_type: official_extract
+source_url: https://www.fao.org/fao-who-codexalimentarius/codex-texts/list-standards/en/
+authority: FAO/WHO Codex Alimentarius Commission
+authority_level: official_standard
+publication_date: 1985-01
+last_verified: 2023-11
+regulation_version: Rev. 2019
+status: active
+confidence: high
+embedding_priority: critical
+use_in_sections:
+    - commercial_description
+    - compliance
+    - buyer_benefits
+scoring_hints: Flag if EU or Gulf-targeted food product has no labelling standard
+    cited; positive signal if CODEX STAN 1-1985 or equivalent national standard is
+    referenced
+---
+
+For foodstuffs which have lost moisture following heat  or other treatment, the percentage (by weight or by 
+ volume) shall correspond to the quantity of the ingr edient(s) used, related to the finished product. 
+
+ When the quantity of an ingredient or  the total quantity of all ingredients expressed on the labelling exceeds 
+ 100%, the percentage may be replaced by the declaration of  the weight of the ingredient(s) used to prepare 
+ 100g of finished product. 
+5.2 Irradiated foods 
+5.2.1 The label of a food which has been treated with ionizing  radiation shall carry a written statement indicating that 
+treatment in close proximity to the name of the food. The use of the inte rnational food irradiation symbol, as 
+shown below, is optional, but when it is used, it shall be in close proximity to the name of the food.
+
+5.2.2 When an irradiated product is used as  an ingredient in another food, this shall be so declared in the list of 
+5.2.3 When a single ingredient product is  prepared from a raw material which has been irradiated, the label of the 
+product shall contain a statement indicating the treatment.
+
+6. EXEMPTIONS FROM MANDATOR Y LABELLING REQUIREMENTS
+With the exception of spices and herbs, small units, where the largest surface area is less than 10 cm², may 
+be exempted from the requirements of paragraphs 4.2 and 4.6 to 4.8.
+
+7. OPTIONAL LABELLING
+7.1 Any information or pictorial device written, printed, or graphic matter may be displa yed in labelling provided 
+that it is not in conflict with th e mandatory requirements of this standar d and those relating to claims and 
+deception given in Section 3 – General Principles. 
+7.2 If grade designations are used, they shall be readily understandable and not be misleading or deceptive in any 
+
+7 Labelling of Prepackaged Foods (CODEX STAN 1-1985)

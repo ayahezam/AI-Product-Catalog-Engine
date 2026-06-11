@@ -1,0 +1,28 @@
+---
+chunk_id: CAT08-PORTS-LOGISTICS
+title: Main Algerian Export Ports
+category: customs
+market: global
+jurisdiction: international
+language: en
+source_type: official_guideline
+source_trust_level: high
+embedding_priority: medium
+retrieval_summary: "Ports: Algiers (DZALG), Oran (DZORN), Bejaia (DZBJA - Olive oil\
+  \ focus). \nTransit: 2-3 days to EU, 12-22 days to Gulf...."
+retrieval_intents:
+- compliance_validation
+- catalogue_scoring
+- cat-08
+retrieval_keywords:
+- ports
+- logistics
+- dzalg
+- dzbja
+- transit_time
+- global
+scoring_signals: Name origin port. Gulf transit time impacts shelf life.
+---
+
+Ports: Algiers (DZALG), Oran (DZORN), Bejaia (DZBJA - Olive oil focus). 
+Transit: 2-3 days to EU, 12-22 days to Gulf.

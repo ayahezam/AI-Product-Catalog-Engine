@@ -1,0 +1,12 @@
+---
+TITLE: Saudi SFDA Food Import Regulations
+MARKET: Saudi Arabia
+CATEGORY: regulation
+LANGUAGE: en
+---
+The Saudi Food and Drug Authority (SFDA) regulates all food imports into Saudi Arabia.
+Registration: All foreign food manufacturing facilities must be registered with the SFDA before exporting. The local Saudi importer must initiate this registration.
+Product Registration: Every specific product SKU must also be registered in the SFDA electronic system (GHAD) to receive clearance.
+Halal Certification: Mandatory for all meat, poultry, and increasingly for processed foods containing animal derivatives. Must be issued by an SFDA-approved certification body.
+Health Certificates: Every shipment must be accompanied by an original health certificate issued by the competent authority in the exporting country (e.g., Algerian Ministry of Agriculture or Commerce).
+Shelf Life: Strict rules apply to remaining shelf life upon arrival. Most food products must have at least half of their shelf life remaining when they reach Saudi customs.

@@ -1,0 +1,26 @@
+---
+chunk_id: CAT09-PACKAGING-REGULATIONS-EU
+title: EU Packaging Regulations (PPWR)
+category: logistics
+market: eu
+jurisdiction: european_union
+language: en
+source_type: official_guideline
+source_trust_level: high
+embedding_priority: critical
+retrieval_summary: PPWR 2024. Mandatory recyclability 2030. Recycled content targets.
+  Single-use plastic bans (cutlery, polystyrene)....
+retrieval_intents:
+- compliance_validation
+- catalogue_scoring
+- cat-09
+retrieval_keywords:
+- ppwr
+- recycling
+- plastic_ban
+- green_dot
+- eu
+scoring_signals: Flag polystyrene or plastic straws for EU.
+---
+
+PPWR 2024. Mandatory recyclability 2030. Recycled content targets. Single-use plastic bans (cutlery, polystyrene).

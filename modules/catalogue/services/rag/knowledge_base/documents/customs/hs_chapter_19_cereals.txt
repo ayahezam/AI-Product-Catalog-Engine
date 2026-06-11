@@ -1,0 +1,17 @@
+---
+TITLE: HS Chapter 19 - Cereals, Flour, Starch or Milk Preparations; Pastrycooks' Products
+MARKET: global
+CATEGORY: customs
+LANGUAGE: en
+---
+HS Chapter 19 covers preparations of cereals, flour, starch or milk; pastrycooks' products.
+Common Algerian Export Codes:
+- 1902: Pasta, whether or not cooked or stuffed (with meat or other substances) or otherwise prepared, such as spaghetti, macaroni, noodles, lasagne, gnocchi, ravioli, cannelloni; couscous, whether or not prepared.
+  - 190211: Uncooked pasta, not stuffed or otherwise prepared, containing eggs.
+  - 190219: Uncooked pasta, not stuffed or otherwise prepared, other.
+  - 190240: Couscous.
+- 1905: Bread, pastry, cakes, biscuits and other bakers' wares, whether or not containing cocoa.
+  - 190531: Sweet biscuits.
+  - 190532: Waffles and wafers.
+Trade Dynamics: Couscous (190240) and sweet biscuits (190531) are prominent Algerian exports, particularly to the EU and African markets. 
+Compliance Note: EU imports of chapter 19 goods containing animal products (like dairy in biscuits or eggs in pasta) face strict sanitary certification requirements.

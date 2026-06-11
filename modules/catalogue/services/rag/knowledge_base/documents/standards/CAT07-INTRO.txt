@@ -1,0 +1,27 @@
+---
+chunk_id: CAT07-INTRO
+title: Codex Alimentarius Overview
+category: export_certifications
+market: global
+jurisdiction: international
+language: en
+source_type: official_guideline
+source_trust_level: high
+embedding_priority: medium
+retrieval_summary: Codex Alimentarius (FAO/WHO). International food standards used
+  as WTO benchmarks. baseline for Algeria and EU food regulations....
+retrieval_intents:
+- compliance_validation
+- catalogue_scoring
+- cat-07
+retrieval_keywords:
+- codex
+- fao
+- who
+- food_safety
+- international_standards
+- global
+scoring_signals: Reference to Codex is a strong quality signal.
+---
+
+Codex Alimentarius (FAO/WHO). International food standards used as WTO benchmarks. baseline for Algeria and EU food regulations.

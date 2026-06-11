@@ -1,0 +1,32 @@
+---
+chunk_id: CAT06-EU-GREEN-CLAIMS
+title: EU Anti-Greenwashing Rules (Directive 2023)
+category: esg
+market: eu
+jurisdiction: european_union
+language: en
+source_type: official_guideline
+source_trust_level: high
+embedding_priority: critical
+retrieval_summary: "EU Green Claims Directive (2023) \u2014 Proposal COM/2023/166.\
+  \ Prohibits vague and unsubstantiated environmental claims. \nFORBIDDEN: 'Eco-friendly',\
+  \ 'Green', 'Natural' (without disclosure), 'Climate neutra..."
+retrieval_intents:
+- compliance_validation
+- catalogue_scoring
+- cat-06
+retrieval_keywords:
+- greenwashing
+- esg_claims
+- directive_2023
+- eco_friendly
+- carbon_neutral
+- eu
+scoring_signals: Flag vague terms like 'eco-friendly' or 'sustainable' without evidence.
+  Illegal in EU from 2026.
+---
+
+EU Green Claims Directive (2023) — Proposal COM/2023/166. Prohibits vague and unsubstantiated environmental claims. 
+FORBIDDEN: 'Eco-friendly', 'Green', 'Natural' (without disclosure), 'Climate neutral' (without verified offset), 'Sustainable' (standalone).
+PERMITTED PATTERNS: Quantified claims like 'Reduced CO2 by X% since [year] based on [methodology]'.
+REQUIREMENTS: Scientific evidence, LCA, third-party verification.

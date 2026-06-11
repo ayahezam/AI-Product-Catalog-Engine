@@ -1,0 +1,14 @@
+---
+chunk_id: anti_greenwashing_guide
+TITLE: Anti-Greenwashing and Environmental Claims
+MARKET: EU, US
+CATEGORY: esg
+LANGUAGE: en
+confidence: high
+status: active
+---
+Greenwashing is the practice of making misleading, vague, or unsubstantiated claims about the environmental benefits of a product.
+EU Green Claims Directive (2023): Bans generic environmental claims unless backed by recognized excellent environmental performance.
+Forbidden Phrases: "Eco-friendly", "green", "nature's friend", "sustainable", "carbon-neutral", "100% natural" (if used to imply environmental benefit without proof), "climate positive".
+Required Evidence: Permitted claims must be substantiated by scientific evidence or recognized third-party certification (e.g., EU Ecolabel, Ecocert). If an exporter claims "carbon-neutral", they must provide independent verification of carbon offsets.
+US Market: The FTC Green Guides similarly prohibit broad, unqualified claims like "environmentally friendly." Claims must be specific (e.g., "made with 50% recycled plastic") and backed by competent and reliable scientific evidence.

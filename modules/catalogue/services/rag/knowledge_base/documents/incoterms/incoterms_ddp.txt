@@ -1,0 +1,11 @@
+---
+TITLE: DDP (Delivered Duty Paid)
+MARKET: global
+CATEGORY: incoterms
+LANGUAGE: en
+---
+DDP (Delivered Duty Paid) applies to any transport mode and represents the maximum obligation for the seller.
+Seller's Obligation: The seller is responsible for delivering the goods to the named place in the country of the buyer, and pays all costs in bringing the goods to the destination. This includes import duties, taxes (like VAT unless otherwise specified), and import customs clearance.
+Buyer's Obligation: The buyer simply receives the goods and handles unloading.
+Risk Transfer Point: Risk transfers at the destination point.
+When to Use: DDP is used when the buyer wants a completely frictionless purchasing experience with zero logistics or customs hassle. However, Algerian exporters should be very cautious with DDP, as it requires them to act as the importer of record in the destination country, which often requires local registration.
