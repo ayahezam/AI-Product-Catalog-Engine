@@ -1,13 +1,13 @@
 ---
 chunk_id: INCOTERMS2020_EXW_BASE_01
-title: Incoterms 2020 Overview (Part 1/3)
+title: Incoterms 2020 Overview
 category: incoterms
 document_type: trade_rules
 chunk_type: conceptual_overview
 market:
-- global
-- eu
-- gulf
+    - Global
+    - EU
+    - Gulf
 jurisdiction: international_trade
 language: en
 source_type: verified_source
@@ -21,95 +21,97 @@ status: active
 confidence: medium
 embedding_priority: critical
 use_in_sections:
-- buyer_benefits
-- export_arguments
-- logistics
-- compliance_notes
+    - buyer_benefits
+    - export_arguments
+    - logistics
+    - compliance_notes
 retrieval_keywords:
-- EXW
-- FOB
-- CIF
-- DAP
-- DDP
-- FCA
-- CPT
-- CIP
-- CFR
-- FAS
-- logistics
-- risk transfer
-- insurance
-- freight
+    - EXW
+    - FOB
+    - CIF
+    - DAP
+    - DDP
+    - FCA
+    - CPT
+    - CIP
+    - CFR
+    - FAS
+    - logistics
+    - risk transfer
+    - insurance
+    - freight
 retrieval_summary: Overview of Incoterms 2020 responsibilities, transport risk transfer
-  points, insurance obligations, and recommended usage in international export logistics.
+    points, insurance obligations, and recommended usage in international export logistics.
 applicability:
-  transport_modes:
-  - sea
-  - air
-  - multimodal
-  exporter_profiles:
-  - SME
-  - enterprise
-  trade_direction:
-  - export
-  - import
+    transport_modes:
+        - sea
+        - air
+        - multimodal
+    exporter_profiles:
+        - SME
+        - enterprise
+    trade_direction:
+        - export
+        - import
 transport_scope:
-  maritime_only:
-  - FOB
-  - CFR
-  - CIF
-  - FAS
-  multimodal:
-  - FCA
-  - CPT
-  - CIP
-  - DAP
-  - DDP
-  - EXW
+    maritime_only:
+        - FOB
+        - CFR
+        - CIF
+        - FAS
+    multimodal:
+        - FCA
+        - CPT
+        - CIP
+        - DAP
+        - DDP
+        - EXW
 topic_family:
-- logistics
-- freight
-- transport_responsibility
-- insurance
+    - logistics
+    - freight
+    - transport_responsibility
+    - insurance
 structured_entities:
-  incoterms:
-  - EXW
-  - FOB
-  - CIF
-  - FCA
-  - DAP
-  - DDP
-  - CPT
-  - CIP
-  - CFR
-  - FAS
-  logistics_concepts:
-  - insurance
-  - risk_transfer
-  - customs_clearance
+    incoterms:
+        - EXW
+        - FOB
+        - CIF
+        - FCA
+        - DAP
+        - DDP
+        - CPT
+        - CIP
+        - CFR
+        - FAS
+    logistics_concepts:
+        - insurance
+        - risk_transfer
+        - customs_clearance
 scoring_hints:
-- Flag EXW usage for inexperienced exporters
-- Verify insurance coverage for CIF/CIP shipments
-- Prefer FCA over FOB for containerized freight
+    - Flag EXW usage for inexperienced exporters
+    - Verify insurance coverage for CIF/CIP shipments
+    - Prefer FCA over FOB for containerized freight
 validation_rules:
-- rule_id: INCOTERM-EXW-SME-RISK
-  rule_type: risk_warning
-  condition:
-    incoterm: EXW
-    exporter_profile: SME
-  severity: warning
-  score_impact: -10
-  message: EXW may expose SMEs to export clearance, customs, and logistics coordination
-    risks.
-- rule_id: CIF-INSURANCE-CHECK
-  rule_type: recommendation
-  condition:
-    incoterm: CIF
-    insurance_coverage: missing
-  severity: warning
-  score_impact: -5
-  message: CIF shipment should specify insurance coverage.
+    -   rule_id: INCOTERM-EXW-SME-RISK
+        rule_type: risk_warning
+        condition:
+            incoterm: EXW
+            exporter_profile: SME
+        severity: warning
+        score_impact: -10
+        message: EXW may expose SMEs to export clearance, customs, and logistics coordination
+            risks.
+    -   rule_id: CIF-INSURANCE-CHECK
+        rule_type: recommendation
+        condition:
+            incoterm: CIF
+            insurance_coverage: missing
+        severity: warning
+        score_impact: -5
+        message: CIF shipment should specify insurance coverage.
+effective_date: unknown
+expiry_date: none
+superseded_by: none
 ---
-
 
 Incoterms & Trade Terms (Incoterms 2020)\nSource: ICC International Chamber of Commerce / iccwbo.org\n\nSection EXW - Ex Works\nSeller Obligations: Make goods available at seller's premises. No loading, no export clearance.\nBuyer Obligations: All transport, export/import clearance, duties, and risk from seller's gate onward.\nRisk Transfer Point: At seller's named place (factory, warehouse)\nCost Transfer Point: Same as risk — ex works location\nTypical Use Case: Domestic sales or when buyer has strong local logistics capability. Least responsibility for seller.\nMarkets Preferring: North America, domestic trade\nCompliance Flags: Seller cannot claim export for VAT purposes easily, Not recommended for export from Algeria due to customs complexity for buyer\n\nSection FOB - Free On Board\nSeller Obligations: Deliver goods on board the vessel at named port of shipment. Export clearance included.\nBuyer Obligations: All costs and risk once goods are on board the ship.\nRisk Transfer Point: When goods are loaded on the vessel at origin port\nCost Transfer Point: Same as risk — on board vessel\nTypical Use Case: Bulk commodities, raw materials, sea freight. Very common in Algerian exports.\nMarkets Preferring: Asia, Middle East, Africa\nCompliance Flags: Only for sea/inland waterway transport, Not suitable for containerized cargo per ICC recommendation\n\nSection CIF - Cost, Insurance and Freight\nSeller Obligations: Pay cost and freight to destination port. Arrange minimum insurance (110% of invoice value).\nBuyer Obligations: Risk transfers when goods are loaded at origin. Buyer takes risk during sea voyage despite seller paying freight.\nRisk Transfer Point: When goods are loaded on vessel at origin port (same as FOB)\nCost Transfer Point: Destination port — seller pays freight and insurance\nTypical Use Case: Sea freight. Popular in Gulf and Asian markets. Buyer gets insurance but bears risk.\nMarkets Preferring: Gulf (Saudi, UAE, Kuwait), South Asia, Africa\nCompliance Flags: Only for sea/inland waterway, Minimum insurance (Institute Cargo Clauses C) may be insufficient for high-value goods\n\nSection DAP - Delivered At Place\nSeller Obligations: Deliver goods to named destination, ready for unloading. All export and transit costs/risks on seller.\nBuyer Obligations: Unloading at destination, import duties and clearance.\nRisk Transfer Point: At named destination place, ready for unloading\nCost Transfer Point: Same as risk\nTypical Use Case: Door-to-door delivery excluding import duties. Popular for EU market exports.\nMarkets Preferring: European Union, UK\nCompliance Flags: Buyer handles import duties — can cause surprise costs, Must name specific destination clearly\n\nSection DDP - Delivered Duty Paid\nSeller Obligations: Maximum obligation — deliver goods to buyer's door, all duties paid, import cleared.\nBuyer Obligations: Receive goods.

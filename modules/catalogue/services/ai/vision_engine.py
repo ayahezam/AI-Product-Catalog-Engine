@@ -125,7 +125,8 @@ async def _analyze_with_gemini(image_path: str) -> dict:
         },
     }
 
-    async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+    # HTTP/2 strips x-goog-api-key — force HTTP/1.1
+    async with httpx.AsyncClient(timeout=_TIMEOUT, http2=False) as client:
         resp = await client.post(url, json=payload, headers=headers)
         resp.raise_for_status()
         data = resp.json()

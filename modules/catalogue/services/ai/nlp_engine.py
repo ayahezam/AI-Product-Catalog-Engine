@@ -205,8 +205,10 @@ async def _call_gemini(user_prompt: str, max_tokens: int = 600) -> str:
     }
 
     max_retries = 3
+    # HTTP/2 strips x-goog-api-key — force HTTP/1.1
+    http2 = False
     for attempt in range(max_retries + 1):
-        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+        async with httpx.AsyncClient(timeout=_TIMEOUT, http2=http2) as client:
             resp = await client.post(url, json=payload, headers=headers)
 
             if resp.status_code == 429 and attempt < max_retries:
