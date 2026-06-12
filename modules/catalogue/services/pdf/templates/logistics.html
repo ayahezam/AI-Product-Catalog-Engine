@@ -1,43 +1,58 @@
-<div class="page logistics-page page-wrapper">
+<div class="page logistics-page">
   <div class="page-header">
     <div class="header-strip">
       <div class="header-strip-left"><div class="header-section-name">Supply Chain &amp; Logistics</div></div>
-      <div class="header-strip-right"><div class="header-company-name">{{ company_name | upper }}</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ product_name_en | default(product_name_fr) | default('Product') }}</div></div>
     </div>
     <div class="header-gold-accent"></div>
   </div>
   <div class="page-body">
-    <div class="logistics-two-col" style="display: flex; gap: 24px;">
-      <div class="logistics-col-a" style="flex: 1; min-height: 200px;">
+    <div class="logistics-two-col">
+      <div class="logistics-col-a">
         <div class="section-heading" style="margin-top: 0;">
           <span class="section-heading-num">4.</span>
           <span class="section-heading-text">Packaging Specifications</span>
         </div>
-        <div class="specs-table-wrapper" style="margin-bottom: var(--space-md);">
-          {% if not (packaging_type | is_empty) %}<div class="kv-row"><div class="kv-label">Packaging Type</div><div class="kv-value">{{ packaging_type }}</div></div>{% endif %}
-          {% if not (packaging_description | is_empty) %}<div class="kv-row"><div class="kv-label">Description</div><div class="kv-value">{{ packaging_description }}</div></div>{% endif %}
-          {% if not (units_per_carton | is_empty) %}<div class="kv-row"><div class="kv-label">Units / Carton</div><div class="kv-value">{{ units_per_carton }}</div></div>{% endif %}
-          {% if not (cartons_per_pallet | is_empty) %}<div class="kv-row"><div class="kv-label">Cartons / Pallet</div><div class="kv-value">{{ cartons_per_pallet }}</div></div>{% endif %}
-          {% if not (cbm_volume | is_empty) %}<div class="kv-row"><div class="kv-label">CBM / Carton</div><div class="kv-value">{{ cbm_volume }}</div></div>{% endif %}
-          {% if not (gross_weight | is_empty) %}<div class="kv-row"><div class="kv-label">Gross Weight</div><div class="kv-value">{{ gross_weight }}</div></div>{% endif %}
-          {% if not (pallet_weight | is_empty) %}<div class="kv-row"><div class="kv-label">Pallet Weight</div><div class="kv-value">{{ pallet_weight }}</div></div>{% endif %}
-          {% if not (country_of_origin | is_empty) %}<div class="kv-row"><div class="kv-label">Origin</div><div class="kv-value">{{ country_of_origin }}</div></div>{% endif %}
-        </div>
+        <table class="specs-table">
+          {% if not (packaging_type | is_empty) %}<tr><td>Packaging Type</td><td>{{ packaging_type }}</td></tr>{% endif %}
+          {% if not (packaging_description | is_empty) %}<tr><td>Description</td><td>{{ packaging_description }}</td></tr>{% endif %}
+          {% if not (units_per_carton | is_empty) %}<tr><td>Units / Carton</td><td>{{ units_per_carton }}</td></tr>{% endif %}
+          {% if not (cartons_per_pallet | is_empty) %}<tr><td>Cartons / Pallet</td><td>{{ cartons_per_pallet }}</td></tr>{% endif %}
+          {% if not (cbm_volume | is_empty) %}<tr><td>CBM / Carton</td><td>{{ cbm_volume }}</td></tr>{% endif %}
+          {% if not (gross_weight | is_empty) %}<tr><td>Gross Weight (unit)</td><td>{{ gross_weight }}</td></tr>{% endif %}
+          {% if not (pallet_weight | is_empty) %}<tr><td>Pallet Weight</td><td>{{ pallet_weight }}</td></tr>{% endif %}
+          {% if not (country_of_origin | is_empty) %}<tr><td>Country of Origin</td><td>{{ country_of_origin }}</td></tr>{% endif %}
+        </table>
         
         <div class="section-heading">
           <span class="section-heading-num">5.</span>
           <span class="section-heading-text">Production &amp; Order Terms</span>
         </div>
-        <div class="order-table-wrapper" style="margin-bottom: var(--space-md);">
-          <div class="kv-row"><div class="kv-label">MOQ</div><div class="kv-value">{% if not (moq | is_empty) %}{{ moq }}{% else %}Available upon request{% endif %}</div></div>
-          <div class="kv-row"><div class="kv-label">Lead Time</div><div class="kv-value">{% if not (lead_time_days | is_empty) %}{{ lead_time_days }} days{% else %}Typically 15–30 days depending on volume{% endif %}</div></div>
-          <div class="kv-row"><div class="kv-label">Monthly Capacity</div><div class="kv-value">{% if not (monthly_capacity | is_empty) %}{{ monthly_capacity }}{% else %}Contact us for capacity confirmation{% endif %}</div></div>
-          <div class="kv-row"><div class="kv-label">Sample Availability</div><div class="kv-value">{% if not (sample_policy | is_empty) %}{{ sample_policy }}{% else %}Available for qualified buyers{% endif %}</div></div>
-          <div class="kv-row"><div class="kv-label">Customization</div><div class="kv-value">{% if not (customization | is_empty) %}{{ customization }}{% else %}Private label and custom packaging available{% endif %}</div></div>
-        </div>
+        <table class="order-table">
+          <tr>
+            <td>MOQ</td>
+            <td>{% if not (moq | is_empty) %}{{ moq }}{% else %}Available upon request{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Lead Time</td>
+            <td>{% if not (lead_time_days | is_empty) %}{{ lead_time_days }} days{% else %}Typically 15–30 days depending on volume{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Monthly Capacity</td>
+            <td>{% if not (monthly_capacity | is_empty) %}{{ monthly_capacity }}{% else %}Contact us for capacity confirmation{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Sample Availability</td>
+            <td>{% if not (sample_policy | is_empty) %}{{ sample_policy }}{% else %}Available for qualified buyers{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Customization</td>
+            <td>{% if not (customization | is_empty) %}{{ customization }}{% else %}Private label and custom packaging available{% endif %}</td>
+          </tr>
+        </table>
       </div>
       
-      <div class="logistics-col-b" style="flex: 1; min-height: 200px;">
+      <div class="logistics-col-b">
         <div class="section-heading" style="margin-top: 0;">
           <span class="section-heading-num">6.</span>
           <span class="section-heading-text">Shipping Terms</span>
@@ -59,59 +74,41 @@
         <div>
           {% if departure_ports %}
             {% for port in departure_ports %}
-              <span class="incoterm-chip">{{ port }}</span>
+              <span class="port-chip">{{ port }}</span>
             {% endfor %}
           {% else %}
-            <span class="incoterm-chip">Algiers</span>
-            <span class="incoterm-chip">Oran</span>
+            <span class="port-chip">Algiers</span>
+            <span class="port-chip">Oran</span>
           {% endif %}
         </div>
         
         <hr class="section-rule" style="margin: 16px 0;"/>
         <div class="subsection-title">Export Readiness</div>
         <p style="font-size: 8pt; line-height: 1.65; color: #555; margin-bottom: 10px;">All export documentation including phytosanitary certificates, certificate of origin, and commercial invoices are prepared in-house by our dedicated export team.</p>
-        <p style="font-size: 8pt; line-height: 1.65; color: #555;">Lead times quoted are from order confirmation. Rush orders may be accommodated depending on production schedule — contact our commercial team for confirmation.</p>
+        <p style="font-size: 8pt; line-height: 1.65; color: #555; margin-bottom: 16px;">Lead times quoted are from order confirmation. Rush orders may be accommodated depending on production schedule — contact our commercial team for confirmation.</p>
+        
+        <div style="margin-top: 20px; padding: 14px 16px; background: #f5f7fc; border: 1px solid #e5e8f0;">
+          <div style="font-size: 9pt; font-weight: 700; color: #1a3a6b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">
+            Export Documentation
+          </div>
+          <p style="font-size: 9pt; line-height: 1.85; color: #444;">
+            Our export team prepares all required documentation in-house, including commercial invoice, packing list, certificate of origin, phytosanitary certificate, halal certificate, and bill of lading. Documents are provided in English and French. Arabic translations available upon request for Gulf market shipments.
+          </p>
+        </div>
       </div>
     </div>
     
     {% if export_arguments %}
-    <div class="why-block" style="margin-top: var(--space-md);">
+    <div class="why-block">
       <div class="why-title">7. Why Source From Algeria?</div>
       {% for arg in export_arguments[:3] %}
-      <div class="why-item bullet-item">
+      <div class="why-item">
         <span class="why-arrow">&#8594;</span>
         <span class="why-text">{{ arg }}</span>
       </div>
       {% endfor %}
     </div>
     {% endif %}
-
-    <div class="export-flow-container" style="margin-top: auto; padding-top: var(--space-lg);">
-      <div class="export-flow-step">
-        <div class="export-flow-step-icon">1</div>
-        <div class="export-flow-step-text">Order<br/>Confirmed</div>
-      </div>
-      <div class="export-flow-arrow">→</div>
-      <div class="export-flow-step">
-        <div class="export-flow-step-icon">2</div>
-        <div class="export-flow-step-text">Production</div>
-      </div>
-      <div class="export-flow-arrow">→</div>
-      <div class="export-flow-step">
-        <div class="export-flow-step-icon">3</div>
-        <div class="export-flow-step-text">Quality<br/>Check</div>
-      </div>
-      <div class="export-flow-arrow">→</div>
-      <div class="export-flow-step">
-        <div class="export-flow-step-icon">4</div>
-        <div class="export-flow-step-text">Packaging</div>
-      </div>
-      <div class="export-flow-arrow">→</div>
-      <div class="export-flow-step">
-        <div class="export-flow-step-icon">5</div>
-        <div class="export-flow-step-text">Port<br/>Dispatch</div>
-      </div>
-    </div>
     
   </div>
 </div>

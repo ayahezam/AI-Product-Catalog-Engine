@@ -1,4 +1,4 @@
-<div class="page cover-page page-wrapper">
+<div class="page cover">
   <div class="cover-sidebar"></div>
   <div class="cover-body">
     <div class="cover-eyebrow">Export-Ready Product Catalogue · {{ generation_year | default('2026') }}</div>
@@ -12,35 +12,36 @@
     {% if company_tagline %}
     <div class="cover-tagline">"{{ company_tagline }}"</div>
     {% endif %}
-    
-    <!-- Fill remaining space -->
-    <div class="fill-block" style="color: #ffffff; opacity: 0.15; border-color: rgba(255,255,255,0.2);">
-      <div class="fill-divider" style="background: rgba(255,255,255,0.2);"></div>
-      <p class="fill-note">{{ company_tagline | default('The Authentic Taste of Export Quality') }}</p>
-    </div>
 
-    <div class="cover-meta-unified">
-      <div class="cover-meta-cell">
-        <div class="cover-meta-label">Origin</div>
-        <div class="cover-meta-value">{{ company_country | default('Algeria') }}</div>
-      </div>
-      <div class="cover-meta-cell">
-        <div class="cover-meta-label">AI Compliance Score</div>
-        <div class="cover-meta-value" style="color: #B8952A;">{{ compliance_score | default('—') }} / 100</div>
-      </div>
-      <div class="cover-meta-cell">
-        <div class="cover-meta-label">Target Markets</div>
-        <div class="cover-meta-value">
-          {% if target_markets %}{{ target_markets | join(' · ') }}{% else %}International{% endif %}
+    <div class="cover-meta-grid">
+      <div class="cover-meta-row">
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Origin</div>
+          <div class="cover-meta-value">{{ company_country | default('Algeria') }}</div>
+        </div>
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Target Markets</div>
+          <div class="cover-meta-value">
+            {% if target_markets %}{{ target_markets | join(' · ') }}{% else %}International{% endif %}
+          </div>
+        </div>
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Generated</div>
+          <div class="cover-meta-value">{{ generation_timestamp[:10] if generation_timestamp else '2026-06-12' }}</div>
+        </div>
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Classification</div>
+          <div class="cover-meta-value" style="font-size: 8.5pt;">Confidential<br/>B2B Only</div>
         </div>
       </div>
-      <div class="cover-meta-cell">
-        <div class="cover-meta-label">Generated</div>
-        <div class="cover-meta-value">{{ (generation_timestamp | string)[:10] if generation_timestamp else '2026-06-12' }}</div>
-      </div>
-      <div class="cover-meta-cell">
-        <div class="cover-meta-label">Classification</div>
-        <div class="cover-meta-value" style="font-size: 8.5pt;">Confidential<br/>B2B Only</div>
+    </div>
+
+    <div class="cover-score-bar">
+      <div class="score-label">AI Compliance Score</div>
+      <div class="score-track"><div class="score-fill" style="width: {{ compliance_score | default(0) }}%;"></div></div>
+      <div class="score-badges">
+        <div class="score-badge-cell"><span class="score-num">{{ compliance_score | default('—') }} / 100</span></div>
+        <div class="score-badge-right"><span class="conf-badge">Human Review Required</span></div>
       </div>
     </div>
   </div>

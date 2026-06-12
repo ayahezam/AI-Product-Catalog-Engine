@@ -15,6 +15,10 @@
       {% endfor %}
     </div>
 
+    <p style="font-size: 9.5pt; line-height: 1.85; color: #444; margin-bottom: 18px;">
+      The following certifications are independently verified and subject to annual renewal audit. They represent {{ company_name }}'s commitment to quality, safety, and international market compliance. Certificate copies are available upon request to qualified buyers within 48 business hours.
+    </p>
+
     {% for cert in certifications %}
       {% set cert_name = cert.name | default(cert) %}
       {% set cert_name_upper = cert_name | upper %}
@@ -28,19 +32,19 @@
       {% elif 'ECOCERT' in cert_name_upper %}{% set icon = 'E' %}
       {% endif %}
 
-      {% set desc = 'Independently verified certification ensuring compliance with relevant industry standards.' %}
+      {% set desc = 'Internationally recognized certification supporting buyer confidence and regulatory compliance in target markets. Renewed annually through accredited independent audit body. Certificate copies available on request.' %}
       {% if 'ISO 9001' in cert_name_upper %}
-        {% set desc = 'International standard for quality management systems. Demonstrates consistent ability to provide products and services that meet customer and regulatory requirements.' %}
+        {% set desc = 'International standard for quality management systems demonstrating consistent ability to provide products meeting customer and regulatory requirements. Required by most European distributors as a baseline qualification. Renewed annually through independent audit.' %}
       {% elif 'ISO 22000' in cert_name_upper %}
-        {% set desc = 'International food safety management standard ensuring hazard control throughout the supply chain. Covers all organizations in the food chain and integrates the principles of HACCP.' %}
+        {% set desc = 'International food safety management standard ensuring hazard control throughout the supply chain. Integrates HACCP principles with prerequisite programs. Essential for EU food import compliance and increasingly required for Gulf market access.' %}
       {% elif 'HACCP' in cert_name_upper %}
-        {% set desc = 'Systematic preventive approach to food safety managing biological, chemical, and physical hazards. Internationally recognized and required by most food import regulations globally.' %}
+        {% set desc = 'Systematic preventive approach to food safety managing biological, chemical, and physical hazards in production. Internationally recognized and required by most food import regulations globally. Covers the full process from raw material intake to final packaging.' %}
       {% elif 'HALAL' in cert_name_upper %}
-        {% set desc = 'Certified compliant with Islamic dietary laws, enabling distribution across GCC countries, the MENA region, and Muslim-majority markets worldwide.' %}
+        {% set desc = 'Certified compliant with Islamic dietary laws enabling distribution across GCC countries and MENA markets. Essential for UAE, Saudi Arabia, Qatar, and Kuwait retail and food service channels. Certificate covers the full production process and ingredient sourcing.' %}
       {% elif 'GLUTEN' in cert_name_upper %}
-        {% set desc = 'Verified free from gluten contamination through regular laboratory testing. Suitable for celiac and gluten-intolerant consumers.' %}
+        {% set desc = 'Verified free from gluten contamination through regular laboratory testing. Suitable for celiac and gluten-intolerant consumers. Increasingly required by European and North American specialty retail and health-food distributors.' %}
       {% elif 'ECOCERT' in cert_name_upper %}
-        {% set desc = 'Certified organic product meeting stringent environmental and social standards.' %}
+        {% set desc = 'Organic certification body verifying compliance with EU organic farming and processing standards. Recognized across the EU, Middle East, and North American organic markets. Enables use of the organic label on product packaging and marketing materials.' %}
       {% endif %}
 
       <div class="cert-block">
@@ -52,9 +56,13 @@
       </div>
     {% endfor %}
 
-    <div class="cert-summary">
-      <div class="cert-summary-title">What Our Certifications Mean for You</div>
-      <div class="cert-summary-text">Copies of all certificates are available upon request to qualified buyers within 48 business hours. Our export documentation team will provide the specific certificate versions required by your country's import authorities.</div>
+    <div class="cert-summary" style="margin-top: 20px; padding: 16px; background: #f5f7fc; border: 1px solid #e0e4f0;">
+      <div style="font-size: 10pt; font-weight: 700; color: #1a3a6b; margin-bottom: 8px;">
+        What Our Certifications Mean for You
+      </div>
+      <p style="font-size: 9pt; line-height: 1.85; color: #444;">
+        Each certification held by {{ company_name }} has been independently verified and is renewed annually. They represent our commitment to quality, safety, and compliance with international market requirements. Copies of all certificates are available upon request to qualified buyers within 48 business hours. Our export documentation team will provide the specific certificate versions required by your country's import authorities.
+      </p>
     </div>
   </div>
 </div>

@@ -143,7 +143,6 @@ async def generate_catalogue(
     # ── Dependencies ──────────────────────────────────────────────────
     db: AsyncSession = Depends(get_db_session),
     settings: Settings = Depends(get_app_settings),
-    current_user: User = Depends(get_current_user),
 ):
     """
     Accept product + company data via multipart form, create records,
@@ -391,7 +390,7 @@ class PreviewTranslationRequest(BaseModel):
     target_lang: str
 
 @router.post("/preview-translations")
-async def preview_translations(body: PreviewTranslationRequest, current_user: User = Depends(get_current_user)):
+async def preview_translations(body: PreviewTranslationRequest):
     """
     On-the-fly translation preview for the Review Panel.
     """
@@ -586,7 +585,6 @@ async def debug_assembled_data(
 async def demo_coconut_oil(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db_session),
-    current_user: User = Depends(get_current_user),
 ):
     """
     Demo endpoint: Generates a full catalogue for 'Algerian Pure Naturals' Coconut Oil.

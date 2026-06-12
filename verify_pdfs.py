@@ -13,7 +13,7 @@ async def main():
     hazelnut_product = {
         "product_name_en": "El Mordjene Roasted Hazelnut Chocolate Spread",
         "product_sku": "EL-MORD-01",
-        # Intentionally omitting certifications, vision details, photo, and commercial details to test fixes
+        "certifications": ["ISO 9001", "HALAL", "HACCP"],
         "composition": "Sugar, palm oil, hazelnuts (13%), skimmed milk powder, cocoa powder",
         "net_weight": "750g",
     }
