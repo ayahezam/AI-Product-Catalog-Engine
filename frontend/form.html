@@ -252,62 +252,6 @@
                     </div>
                 </div>
 
-                <!-- Manual fields for quick fill -->
-                <div class="section-card bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Fields</h2>
-                    <p class="text-sm text-gray-500 mb-4">Fill in basic product info. Extracted data will pre-fill the Review tab.</p>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Product Name (FR) <span class="text-red-500">*</span></label>
-                            <input type="text" name="product_name_fr" id="quick_product_name_fr" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Product Name (EN)</label>
-                            <input type="text" name="product_name_en" id="quick_product_name_en" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">SKU <span class="text-red-500">*</span></label>
-                            <input type="text" name="product_sku" id="quick_product_sku" required class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">HS Code</label>
-                            <input type="text" name="hs_code" id="quick_hs_code" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Brand</label>
-                            <input type="text" name="brand" id="quick_brand" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Country of Origin</label>
-                            <input type="text" name="country_of_origin" id="quick_country_of_origin" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Composition</label>
-                            <input type="text" name="composition" id="quick_composition" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Net Weight</label>
-                            <input type="text" name="net_weight" id="quick_net_weight" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Dimensions</label>
-                            <input type="text" name="dimensions" id="quick_dimensions" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Storage Conditions</label>
-                            <input type="text" name="storage_conditions" id="quick_storage_conditions" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                            <input type="email" name="commercial_contact_email" id="quick_email" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                            <input type="tel" name="commercial_contact_phone" id="quick_phone" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm">
-                        </div>
-                    </div>
-                </div>
-
                 <div class="flex justify-between">
                     <button type="button" onclick="switchTab('company')" class="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition">← Previous</button>
                     <button type="button" onclick="switchTab('review')" class="px-6 py-2.5 bg-brand-blue text-white rounded-lg text-sm font-medium hover:bg-brand-blue/90 transition">Next: Review Fields →</button>
@@ -813,9 +757,6 @@
                 // Pre-fill review tab fields
                 prefillReviewFields(extractionData);
 
-                // Pre-fill quick fields on extract tab
-                prefillQuickFields(extractionData);
-
             } catch (err) {
                 while (currentStep < steps.length) {
                     const cur = stepEls[steps[currentStep]];
@@ -872,37 +813,6 @@
             }
         }
 
-        function prefillQuickFields(data) {
-            const map = {
-                'general_info.product_name': 'quick_product_name_fr',
-                'general_info.brand': 'quick_brand',
-                'general_info.hs_code': 'quick_hs_code',
-                'general_info.origin': 'quick_country_of_origin',
-                'technical_specs.net_weight': 'quick_net_weight',
-                'technical_specs.dimensions': 'quick_dimensions',
-                'technical_specs.composition': 'quick_composition',
-                'technical_specs.ingredients': 'quick_composition',
-                'technical_specs.storage_conditions': 'quick_storage_conditions',
-                'contacts.email': 'quick_email',
-                'contacts.phone': 'quick_phone',
-                'contacts.website': 'quick_website',
-            };
-            for (const [field, elId] of Object.entries(map)) {
-                const f = data.fields?.[field];
-                if (f && f.value) {
-                    const el = document.getElementById(elId);
-                    if (el && !el.value) el.value = typeof f.value === 'string' ? f.value : JSON.stringify(f.value);
-                }
-            }
-            // Copy SKU from product_name if available
-            if (data.fields?.['general_info.product_name']?.value) {
-                const sku = document.getElementById('quick_product_sku');
-                if (sku && !sku.value) {
-                    sku.value = data.fields['general_info.product_name'].value.substring(0, 20).toUpperCase().replace(/\s+/g, '-');
-                }
-            }
-        }
-
         function prefillReviewFields(data) {
             const map = {
                 'general_info.product_name': 'rv_product_name_fr',
@@ -926,11 +836,23 @@
                 'quality_norms': 'rv_quality_norms',
             };
 
+            // Clear all review fields first (so removed fields don't keep old values)
+            for (const elId of Object.values(map)) {
+                if (elId) {
+                    const el = document.getElementById(elId);
+                    if (el) {
+                        el.value = '';
+                        const badge = el.closest('div')?.querySelector('.field-badge');
+                        if (badge) badge.classList.add('hidden');
+                    }
+                }
+            }
+            // Fill with extraction data (always overwrites)
             for (const [field, elId] of Object.entries(map)) {
                 const f = data.fields?.[field];
                 if (f && f.value && elId) {
                     const el = document.getElementById(elId);
-                    if (el && !el.value) {
+                    if (el) {
                         el.value = typeof f.value === 'string' ? f.value : JSON.stringify(f.value);
                     }
                     // Show badge
@@ -1159,8 +1081,8 @@
             document.getElementById('generateReady').classList.remove('hidden');
         }
 
-        // ── DEMO AUTO-FILL ────────────────────────────────────────────────
-        function fillDemoData() {
+        // ── DEMO AUTO-FILL (company only — product fields come from extraction) ─
+        function fillDemoCompany() {
             const data = {
                 company_name: "Sarl CEBON",
                 company_country: "Algeria",
@@ -1171,29 +1093,6 @@
                 company_industrial_capacity: "Modern production lines with a capacity of 50 tons per day.",
                 company_quality_vision: "To provide the highest quality confectionery products to international markets.",
                 company_esg_commitments: "Reducing plastic usage by 20% by 2025 and sourcing sustainable vegetable oils.",
-                product_name_fr: "El Mordjene - Pâte à tartiner aux noisettes grillées",
-                product_name_en: "El Mordjene - Roasted Hazelnut Spread",
-                product_sku: "EL-MORDJ-CR-350",
-                hs_code: "1806.90",
-                brand: "El Mordjene",
-                country_of_origin: "Algeria",
-                description_fr: "Une pâte à tartiner onctueuse avec 13% de noisettes grillées sélectionnées. Sans gluten et sans huile de palme hydrogénée.",
-                description_en: "A smooth, creamy spread made with 13% selected roasted hazelnuts. Gluten-free and contains no hydrogenated palm oil.",
-                composition: "Sugar, vegetable oil, hazelnuts (13%), skimmed milk powder (8.7%), cocoa powder, emulsifier: lecithin, natural vanilla flavoring.",
-                net_weight: "350g",
-                storage_conditions: "Store in a cool, dry place between 18°C and 22°C.",
-                quality_norms: "ISO 22000, HACCP, GLUTEN-FREE",
-                packaging_type: "Glass Jar with Security Seal",
-                units_per_carton: "12",
-                cartons_per_pallet: "72",
-                moq: "1 Full Pallet",
-                price_currency: "USD",
-                price_indicative: "2.45",
-                payment_conditions: "30% advance, 70% against documents",
-                lead_time_days: "15",
-                commercial_contact_name: "Yasmine Benali",
-                commercial_contact_email: "export@cebon.dz",
-                commercial_contact_phone: "+213 555 12 34 56"
             };
             for (const [name, value] of Object.entries(data)) {
                 const el = document.querySelector(`[name="${name}"]`);
@@ -1216,26 +1115,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             const coName = document.querySelector('input[name="company_name"]');
             if (coName && (coName.value === "Sarl CEBON" || coName.value === "")) {
-                fillDemoData();
-                // Also pre-fill review tab fields from demo data
-                const quickMap = {
-                    'quick_product_name_fr': 'rv_product_name_fr',
-                    'quick_product_sku': 'rv_product_sku',
-                    'quick_brand': 'rv_brand',
-                    'quick_hs_code': 'rv_hs_code',
-                    'quick_country_of_origin': 'rv_country_of_origin',
-                    'quick_composition': 'rv_composition',
-                    'quick_net_weight': 'rv_net_weight',
-                    'quick_storage_conditions': 'rv_storage_conditions',
-                };
-                for (const [quickId, rvId] of Object.entries(quickMap)) {
-                    const quickEl = document.getElementById(quickId);
-                    const rvEl = document.getElementById(rvId);
-                    if (quickEl && quickEl.value && rvEl && !rvEl.value) {
-                        rvEl.value = quickEl.value;
-                    }
-                }
-                document.getElementById('rv_product_name_en').value = "El Mordjene - Roasted Hazelnut Spread";
+                fillDemoCompany();
             }
         });
     </script>
