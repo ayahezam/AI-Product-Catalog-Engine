@@ -36,7 +36,7 @@ def _ollama_url():   return _get_settings().OLLAMA_BASE_URL
 def _ollama_model(): return _get_settings().OLLAMA_MODEL
 
 # ── Import prompts ────────────────────────────────────────────────────────
-from services.ai.prompts import (
+from modules.catalogue.services.ai.prompts import (
     SYSTEM_PROMPT,
     COMMERCIAL_DESCRIPTION_PROMPT,
     BUYER_BENEFITS_PROMPT,
@@ -289,7 +289,7 @@ def _retrieve_section_context(section: str, ctx: dict) -> tuple[str, int]:
     """
     try:
         try:
-            from services.rag.vector_client import retrieve_context
+            from modules.catalogue.services.rag.vector_client import retrieve_context
         except ImportError:
             from modules.catalogue.services.rag.vector_client import retrieve_context
 

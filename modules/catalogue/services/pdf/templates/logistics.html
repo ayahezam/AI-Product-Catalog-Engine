@@ -1,48 +1,105 @@
-<div class="logistics-page">
-    <div class="brand-bar"></div>
-
-    <h2 class="page-title">LOGISTICS & PACKAGING</h2>
-
-    <!-- 1. Packaging Specifications -->
-    <div class="section-block">
-        <h2 class="numbered-title"><span class="number">1.</span> Packaging Specifications</h2>
-        <table class="specs-table">
-            <tr><th>Packaging Type</th><td>{{ packaging_type | default_missing }}</td></tr>
-            <tr><th>Description</th><td>{{ packaging_description | default_missing }}</td></tr>
-            <tr><th>Units per Carton</th><td>{{ units_per_carton | default_missing }}</td></tr>
-            <tr><th>Cartons per Pallet</th><td>{{ cartons_per_pallet | default_missing }}</td></tr>
-            <tr><th>CBM per Carton</th><td>{{ cbm_volume | default_missing }}</td></tr>
-        </table>
+<div class="page logistics-page">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left"><div class="header-section-name">Supply Chain &amp; Logistics</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ product_name_en | default(product_name_fr) | default('Product') }}</div></div>
     </div>
-
-    <!-- 2. Shipping Terms -->
-    <div class="section-block">
-        <h2 class="numbered-title"><span class="number">2.</span> Shipping Terms</h2>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="page-body">
+    <div class="logistics-two-col">
+      <div class="logistics-col-a">
+        <div class="section-heading" style="margin-top: 0;">
+          <span class="section-heading-num">4.</span>
+          <span class="section-heading-text">Packaging Specifications</span>
+        </div>
         <table class="specs-table">
-            <tr>
-                <th>Incoterms Available</th>
-                <td>
-                    {% if incoterms_available %}
-                        {% for term in incoterms_available %}
-                            <span class="cert-pill">{{ term }}</span>
-                        {% endfor %}
-                    {% else %}
-                        <span class="missing">FOB, CIF, EXW</span>
-                    {% endif %}
-                </td>
-            </tr>
-            <tr>
-                <th>Departure Ports</th>
-                <td>
-                    {% if departure_ports %}
-                        {% for port in departure_ports %}
-                            <span class="cert-pill">{{ port }}</span>
-                        {% endfor %}
-                    {% else %}
-                        <span class="missing">Port of Algiers, Port of Oran</span>
-                    {% endif %}
-                </td>
-            </tr>
+          {% if not (packaging_type | is_empty) %}<tr><td>Packaging Type</td><td>{{ packaging_type }}</td></tr>{% endif %}
+          {% if not (packaging_description | is_empty) %}<tr><td>Description</td><td>{{ packaging_description }}</td></tr>{% endif %}
+          {% if not (units_per_carton | is_empty) %}<tr><td>Units / Carton</td><td>{{ units_per_carton }}</td></tr>{% endif %}
+          {% if not (cartons_per_pallet | is_empty) %}<tr><td>Cartons / Pallet</td><td>{{ cartons_per_pallet }}</td></tr>{% endif %}
+          {% if not (cbm_volume | is_empty) %}<tr><td>CBM / Carton</td><td>{{ cbm_volume }}</td></tr>{% endif %}
+          {% if not (gross_weight | is_empty) %}<tr><td>Gross Weight (unit)</td><td>{{ gross_weight }}</td></tr>{% endif %}
+          {% if not (pallet_weight | is_empty) %}<tr><td>Pallet Weight</td><td>{{ pallet_weight }}</td></tr>{% endif %}
+          {% if not (country_of_origin | is_empty) %}<tr><td>Country of Origin</td><td>{{ country_of_origin }}</td></tr>{% endif %}
         </table>
+        
+        <div class="section-heading">
+          <span class="section-heading-num">5.</span>
+          <span class="section-heading-text">Production &amp; Order Terms</span>
+        </div>
+        <table class="order-table">
+          <tr>
+            <td>MOQ</td>
+            <td>{% if not (moq | is_empty) %}{{ moq }}{% else %}Available upon request{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Lead Time</td>
+            <td>{% if not (lead_time_days | is_empty) %}{{ lead_time_days }} days{% else %}Typically 15–30 days depending on volume{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Monthly Capacity</td>
+            <td>{% if not (monthly_capacity | is_empty) %}{{ monthly_capacity }}{% else %}Contact us for capacity confirmation{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Sample Availability</td>
+            <td>{% if not (sample_policy | is_empty) %}{{ sample_policy }}{% else %}Available for qualified buyers{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Customization</td>
+            <td>{% if not (customization | is_empty) %}{{ customization }}{% else %}Private label and custom packaging available{% endif %}</td>
+          </tr>
+        </table>
+      </div>
+      
+      <div class="logistics-col-b">
+        <div class="section-heading" style="margin-top: 0;">
+          <span class="section-heading-num">6.</span>
+          <span class="section-heading-text">Shipping Terms</span>
+        </div>
+        
+        <div style="margin-bottom: 8px;">
+          {% if incoterms_available %}
+            {% for term in incoterms_available %}
+              <span class="incoterm-chip">{{ term }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="incoterm-chip">EXW</span>
+            <span class="incoterm-chip">FOB</span>
+            <span class="incoterm-chip">CIF</span>
+          {% endif %}
+        </div>
+        
+        <div style="margin-bottom: 14px; font-size: 8pt; color: #666;">Departure Ports:</div>
+        <div>
+          {% if departure_ports %}
+            {% for port in departure_ports %}
+              <span class="port-chip">{{ port }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="port-chip">Algiers</span>
+            <span class="port-chip">Oran</span>
+          {% endif %}
+        </div>
+        
+        <hr class="section-rule" style="margin: 16px 0;"/>
+        <div class="subsection-title">Export Readiness</div>
+        <p style="font-size: 8pt; line-height: 1.65; color: #555; margin-bottom: 10px;">All export documentation including phytosanitary certificates, certificate of origin, and commercial invoices are prepared in-house by our dedicated export team.</p>
+        <p style="font-size: 8pt; line-height: 1.65; color: #555;">Lead times quoted are from order confirmation. Rush orders may be accommodated depending on production schedule — contact our commercial team for confirmation.</p>
+      </div>
     </div>
+    
+    {% if export_arguments %}
+    <div class="why-block">
+      <div class="why-title">7. Why Source From Algeria?</div>
+      {% for arg in export_arguments[:3] %}
+      <div class="why-item">
+        <span class="why-arrow">&#8594;</span>
+        <span class="why-text">{{ arg }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    
+  </div>
 </div>

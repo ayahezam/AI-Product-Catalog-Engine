@@ -1,33 +1,53 @@
-<div class="vision-page">
-    <div class="brand-bar"></div>
-
-    <h2 class="page-title">{{ company_name | default('ExportConnect') }} VISION & RESPONSIBILITY</h2>
-
-    <div class="vision-section">
-        <h3 class="vision-section-title">Quality Commitment & Vision</h3>
-        <p class="vision-text">{{ company_quality_vision | default('Strict adherence to international food safety standards, guaranteeing premium quality from farm to table.') }}</p>
+<div class="page vision-page">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left"><div class="header-section-name">Vision &amp; Responsibility</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ company_name | upper }}</div></div>
     </div>
-
-    <div class="vision-section">
-        <h3 class="vision-section-title">ESG & Sustainability Commitments</h3>
-        <p class="vision-text">{{ company_esg_commitments | default('100% recyclable packaging and sustainable sourcing of local ingredients.') }}</p>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="page-body">
+    {% if not (company_quality_vision | is_empty) %}
+    <div class="subsection-title" style="margin-bottom: 8px;">Quality Commitment &amp; Vision</div>
+    <p class="esg-body" style="margin-bottom: 14px;">{{ company_quality_vision }}</p>
+    {% endif %}
+    
+    {% if not (esg_statement_en | is_empty) %}
+    <div class="subsection-title" style="margin-bottom: 8px;">ESG Statement</div>
+    <div class="esg-quote">
+      "{{ esg_statement_en }}"
     </div>
+    {% endif %}
+    
+    {% if not (company_esg_commitments | is_empty) %}
+    <p class="esg-body">{{ company_esg_commitments }}</p>
+    {% endif %}
 
-    <div class="vision-section">
-        <h3 class="vision-section-title">Key Responsibility Pillars</h3>
-        <div class="responsibility-pillars">
-            <div class="pillar">
-                <div class="pillar-title">Environmental</div>
-                <div class="pillar-text">Low carbon footprint manufacturing</div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-title">Social</div>
-                <div class="pillar-text">Fair wages and community support</div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-title">Governance</div>
-                <div class="pillar-text">Full digital tracking from origin</div>
-            </div>
-        </div>
-    </div>
+    <div class="compliance-note">&#9888;&nbsp; Compliance note: This section was generated with AI assistance. Manual review by a compliance expert is required before commercial publication.</div>
+    
+    <div class="subsection-title" style="margin: 16px 0 10px 0;">Key Responsibility Pillars</div>
+    <table class="pillars-table">
+      <tr>
+        <td class="pillar-cell">
+          <div class="pillar-title">Environmental</div>
+          <div class="pillar-text">{{ environmental_impact | default('Low carbon footprint manufacturing process') }}</div>
+        </td>
+        <td style="width: 3px;"></td>
+        <td class="pillar-cell">
+          <div class="pillar-title">Social</div>
+          <div class="pillar-text">{{ social_commitments | default('Fair wages and community support programs') }}</div>
+        </td>
+        <td style="width: 3px;"></td>
+        <td class="pillar-cell">
+          <div class="pillar-title">Supply Chain</div>
+          <div class="pillar-text">{{ raw_material_origin | default('Local sourcing and sustainable procurement') }}</div>
+        </td>
+        <td style="width: 3px;"></td>
+        <td class="pillar-cell">
+          <div class="pillar-title">Traceability</div>
+          <div class="pillar-text">{{ batch_traceability | default('Full digital tracking from origin to delivery') }}</div>
+        </td>
+      </tr>
+    </table>
+  </div>
 </div>

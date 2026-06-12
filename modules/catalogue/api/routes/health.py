@@ -6,9 +6,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.dependencies import get_db_session, get_app_settings
+from modules.catalogue.api.dependencies import get_db_session, get_app_settings
 from config import Settings
-from schemas.generation import HealthResponse
+from modules.catalogue.schemas.generation import HealthResponse
 
 router = APIRouter(tags=["Health"])
 

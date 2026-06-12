@@ -11,7 +11,7 @@ from typing import Any
 
 import structlog
 
-from services.compliance.cert_verifier import verify_certification_from_pdf
+from modules.catalogue.services.compliance.cert_verifier import verify_certification_from_pdf
 
 logger = structlog.get_logger(__name__)
 

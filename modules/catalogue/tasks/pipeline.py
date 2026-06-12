@@ -24,8 +24,8 @@ class _ObjFromDict:
         self.__dict__.update(d)
 
 async def _run_ai_pipeline(product_dict: dict, photo_paths: list[str]) -> dict:
-    from services.sanitizer import build_safe_prompt_context
-    from services.ai.nlp_engine import (
+    from modules.catalogue.services.sanitizer import build_safe_prompt_context
+    from modules.catalogue.services.ai.nlp_engine import (
         generate_commercial_description,
         generate_buyer_benefits,
         generate_export_arguments,
@@ -33,7 +33,7 @@ async def _run_ai_pipeline(product_dict: dict, photo_paths: list[str]) -> dict:
         generate_product_name_en,
         suggest_hs_code,
     )
-    from services.ai.vision_engine import analyze_product_photo
+    from modules.catalogue.services.ai.vision_engine import analyze_product_photo
 
     safe_ctx = build_safe_prompt_context(product_dict)
 
@@ -140,14 +140,14 @@ async def run_core_pipeline(job_id: str, product_id: str,
 
         # ── Normalize (ALWAYS first transformation) ──
         await _update_job(progress=5, current_step="Normalizing data")
-        from services.normalization import normalize_product_data
+        from modules.catalogue.services.normalization import normalize_product_data
         product_dict = normalize_product_data(product_dict)
         logger.info("normalization_complete",
                      normalizations=product_dict.get("_normalizations_applied", []))
 
         # ── Completeness check (gates generation) ──
         await _update_job(progress=8, current_step="Checking data completeness")
-        from services.completeness import calculate_data_completeness
+        from modules.catalogue.services.completeness import calculate_data_completeness
         completeness = calculate_data_completeness(product_dict)
         logger.info("completeness_calculated",
                      score=completeness["score"],
@@ -182,7 +182,7 @@ async def run_core_pipeline(job_id: str, product_id: str,
         primary_photo = None
 
         if not photo_paths or (len(photo_paths) == 1 and not photo_paths[0]):
-            from services.ai.image_generator import generate_product_image
+            from modules.catalogue.services.ai.image_generator import generate_product_image
             gen_result = await generate_product_image(
                 product_name=product_dict.get("product_name_en") or product_dict.get("product_name_fr"),
                 product_category=product_dict.get("category", "Product"),
@@ -226,7 +226,7 @@ async def run_core_pipeline(job_id: str, product_id: str,
         certifications = product_dict.get("certifications") or []
         if isinstance(certifications, str): certifications = json.loads(certifications)
 
-        from services.compliance.engine import run_compliance_check
+        from modules.catalogue.services.compliance.engine import run_compliance_check
         compliance_result = await run_compliance_check(
             product_data=product_dict,
             target_markets=target_markets,
@@ -235,7 +235,7 @@ async def run_core_pipeline(job_id: str, product_id: str,
 
         # Assemble
         await _update_job(progress=65, current_step="Assembling final document")
-        from services.assembler import assemble_product_sheet_data
+        from modules.catalogue.services.assembler import assemble_product_sheet_data
         assembled_data = assemble_product_sheet_data(
             product=product_obj,
             company=company_obj,
@@ -292,7 +292,7 @@ async def run_core_pipeline(job_id: str, product_id: str,
 
         # PDF Generate
         await _update_job(progress=75, current_step="Generating PDF document")
-        from services.pdf.generator import generate_full_catalogue_pdf
+        from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
         
         company_data = {k: v for k, v in assembled_data.items() if k.startswith("company_")}
         company_data.update({

@@ -46,3 +46,6 @@ knowledge_base/chroma_db/
 .pytest_cache/
 htmlcov/
 .coverage
+
+# Scratch / debug files (never commit these)
+scratch/

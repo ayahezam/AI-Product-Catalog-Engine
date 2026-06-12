@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, JSON
 
-from models.base_model import Base
+from modules.catalogue.models.base_model import Base
 
 
 def _utcnow() -> datetime:

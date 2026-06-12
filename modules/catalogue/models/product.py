@@ -9,8 +9,8 @@ from datetime import datetime, timezone
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, JSON, LargeBinary
 from sqlalchemy.orm import relationship
 
-from models.base_model import Base
-from services.encryption import encrypt, decrypt
+from modules.catalogue.models.base_model import Base
+from modules.catalogue.services.encryption import encrypt, decrypt
 from config import get_settings
 
 

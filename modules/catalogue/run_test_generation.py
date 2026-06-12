@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 import sys
 
-from services.assembler import assemble_product_sheet_data
-from services.pdf.generator import generate_product_sheet_pdf
-from services.compliance.engine import run_compliance_check
+from modules.catalogue.services.assembler import assemble_product_sheet_data
+from modules.catalogue.services.pdf.generator import generate_product_sheet_pdf
+from modules.catalogue.services.compliance.engine import run_compliance_check
 
 # Utility fake class for the assembler
 class ObjFromDict:

@@ -10,7 +10,7 @@ import pandas as pd
 import structlog
 from fastapi import UploadFile
 
-from services.normalization import normalize_product_data
+from modules.catalogue.services.normalization import normalize_product_data
 
 logger = structlog.get_logger(__name__)
 

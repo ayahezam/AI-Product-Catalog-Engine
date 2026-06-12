@@ -118,13 +118,13 @@ async def main():
 
     # Sanitize
     _p("\n> Sanitizing data...")
-    from services.sanitizer import build_safe_prompt_context
+    from modules.catalogue.services.sanitizer import build_safe_prompt_context
     safe_ctx = build_safe_prompt_context(PRODUCT)
     _p(f"  Removed {len(PRODUCT) - len(safe_ctx)} sensitive fields")
 
     # Real AI generation
     _p("\n> Calling Groq API (6 tasks sequentially)...\n")
-    from services.ai.nlp_engine import (
+    from modules.catalogue.services.ai.nlp_engine import (
         generate_commercial_description,
         generate_buyer_benefits,
         generate_export_arguments,
@@ -207,7 +207,7 @@ async def main():
         ],
     }
 
-    from services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
     assembled = assemble_product_sheet_data(
         product=_Obj(PRODUCT),
         company=_Obj(COMPANY),
@@ -215,7 +215,7 @@ async def main():
         ai_context=ai_context,
     )
 
-    from services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
     company_render = {k: v for k, v in assembled.items() if k.startswith("company_")}
     company_render.update({
         "generation_timestamp": assembled.get("generation_timestamp"),

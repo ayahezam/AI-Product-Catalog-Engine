@@ -1,19 +1,70 @@
-<div class="commercial-page">
-
-    <div class="brand-bar"></div>
-
-    <h2 class="page-title">Commercial Conditions</h2>
-
-    <div class="commercial-box">
-        <div class="conf-label">Confidential — For qualified buyers under NDA</div>
-        <table class="data-table" style="margin-bottom:0;">
-            <tr><td class="label-cell">Monthly Capacity</td><td class="value-cell">{{ monthly_capacity | default("On request") }}</td></tr>
-            <tr><td class="label-cell">MOQ</td><td class="value-cell">{{ moq | default("On request") }}</td></tr>
-            <tr><td class="label-cell">Lead Time</td><td class="value-cell">{{ lead_time_days | default("On request") }}</td></tr>
-            <tr><td class="label-cell">Indicative Price</td><td class="value-cell">{{ price_currency | default("") }} {{ price_indicative | default("On request") }}</td></tr>
-            <tr><td class="label-cell">Payment Terms</td><td class="value-cell">{{ payment_conditions | default("On request") }}</td></tr>
-            <tr><td class="label-cell">Volume Discounts</td><td class="value-cell">{{ volume_discounts | default("On request") }}</td></tr>
-        </table>
+<div class="page commercial-page">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left"><div class="header-section-name">Commercial Conditions</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ company_name | upper }}</div></div>
     </div>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="page-body">
+    <div class="conf-strip">Confidential — For Qualified Buyers Under NDA</div>
+    <div class="commercial-intro">
+      Pricing and commercial terms are available upon request. Please contact our export team for a formal quotation including volume pricing, payment terms, and lead times tailored to your specific order volume and destination market.
+    </div>
+    
+    <table class="commercial-table">
+      <tr>
+        <td>Incoterms Available</td>
+        <td>
+          {% if incoterms_available is iterable and incoterms_available is not string %}
+              {{ incoterms_available | join(', ') }}
+          {% else %}
+              {{ incoterms_available if incoterms_available and incoterms_available != 'None' else 'EXW, FOB, CIF' }}
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td>Payment Terms</td>
+        <td>{% if not (payment_conditions | is_empty) %}{{ payment_conditions }}{% else %}To be negotiated — typically 30% advance, 70% on BL{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Sample Policy</td>
+        <td>{% if not (sample_policy | is_empty) %}{{ sample_policy }}{% else %}Samples available on request for qualified buyers{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Minimum Order</td>
+        <td>{% if not (moq | is_empty) %}{{ moq }}{% else %}Available upon request{% endif %}</td>
+      </tr>
+      {% if not (price_indicative | is_empty) %}
+      <tr>
+        <td>Indicative Price</td>
+        <td>{{ price_currency | default('') }} {{ price_indicative }}</td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td>Volume Discounts</td>
+        <td>{% if not (volume_discounts | is_empty) %}{{ volume_discounts }}{% else %}Available for volume orders{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Packaging Options</td>
+        <td>Standard retail, bulk, private label available</td>
+      </tr>
+      <tr>
+        <td>Response Time</td>
+        <td>Formal quotation within 48 business hours</td>
+      </tr>
+    </table>
 
+    {% set alerts = compliance_notes | default(compliance_blocking_issues) %}
+    {% if alerts %}
+    <div class="compliance-section-title">AI Compliance Alerts — Manual Review Required</div>
+    {% for issue in alerts %}
+    <div class="alert-row">
+      <span class="alert-icon-cell">&#9651;</span>
+      <span class="alert-text-cell">{{ issue }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+    
+  </div>
 </div>

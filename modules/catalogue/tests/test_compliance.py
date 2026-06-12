@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 @pytest.mark.asyncio
 async def test_verified_cert_passes():
     """Mock pypdf to return cert name in extracted text. Assert verified = True."""
-    from services.compliance.cert_verifier import verify_certification_from_pdf
+    from modules.catalogue.services.compliance.cert_verifier import verify_certification_from_pdf
 
     mock_page = MagicMock()
     mock_page.extract_text.return_value = (
@@ -39,7 +39,7 @@ async def test_verified_cert_passes():
 @pytest.mark.asyncio
 async def test_unverified_cert_fails():
     """Mock pypdf to return unrelated text. Assert verified = False."""
-    from services.compliance.cert_verifier import verify_certification_from_pdf
+    from modules.catalogue.services.compliance.cert_verifier import verify_certification_from_pdf
 
     mock_page = MagicMock()
     mock_page.extract_text.return_value = (
@@ -64,7 +64,7 @@ async def test_unverified_cert_fails():
 @pytest.mark.asyncio
 async def test_forbidden_term_detected(sample_product_dict):
     """Inject a forbidden term into product_data. Assert blocking_issues."""
-    from services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.compliance.engine import run_compliance_check
 
     product = dict(sample_product_dict)
     product["description_en"] = "Our product is certified organic and 100% natural."
@@ -83,7 +83,7 @@ async def test_forbidden_term_detected(sample_product_dict):
 @pytest.mark.asyncio
 async def test_controlled_allegation_without_cert_fails(sample_product_dict):
     """Include 'Bio' in description without a verified BIO cert. Assert blocking."""
-    from services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.compliance.engine import run_compliance_check
 
     product = dict(sample_product_dict)
     product["description_en"] = "This is a premium Bio olive oil product."
@@ -109,7 +109,7 @@ async def test_controlled_allegation_without_cert_fails(sample_product_dict):
 @pytest.mark.asyncio
 async def test_score_calculation_all_fields_present(sample_product_dict):
     """Pass a complete product_data dict. Assert high score."""
-    from services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.compliance.engine import run_compliance_check
 
     product = dict(sample_product_dict)
 
@@ -150,7 +150,7 @@ async def test_score_calculation_all_fields_present(sample_product_dict):
 @pytest.mark.asyncio
 async def test_market_gap_detected_eu(sample_product_dict):
     """Pass product without hs_code, target EU. Assert market gap."""
-    from services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.compliance.engine import run_compliance_check
 
     product = dict(sample_product_dict)
     product["hs_code"] = None  # Remove HS code

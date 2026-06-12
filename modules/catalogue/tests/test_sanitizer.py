@@ -9,7 +9,7 @@ import pytest
 
 def test_sensitive_fields_never_reach_llm_context():
     """Verify that price, MOQ, and contact emails are stripped before AI processing."""
-    from services.sanitizer import build_safe_prompt_context
+    from modules.catalogue.services.sanitizer import build_safe_prompt_context
 
     product = {
         "product_name_fr": "Test Product",
@@ -57,7 +57,7 @@ def test_sensitive_fields_never_reach_llm_context():
 
 def test_safe_context_preserves_public_fields():
     """Verify that non-sensitive product data passes through correctly."""
-    from services.sanitizer import build_safe_prompt_context
+    from modules.catalogue.services.sanitizer import build_safe_prompt_context
 
     product = {
         "product_name_fr": "Couscous Moyen",
@@ -80,7 +80,7 @@ def test_safe_context_preserves_public_fields():
 
 def test_encrypted_column_names_also_stripped():
     """Verify that _enc suffixed column names are also stripped."""
-    from services.sanitizer import build_safe_prompt_context
+    from modules.catalogue.services.sanitizer import build_safe_prompt_context
 
     product = {
         "product_name_fr": "Test",

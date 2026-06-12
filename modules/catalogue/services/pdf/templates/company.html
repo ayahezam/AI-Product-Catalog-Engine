@@ -1,59 +1,67 @@
-<div class="company-page">
-
-    <div class="brand-bar"></div>
-
-    <h2 class="page-title">Company Profile</h2>
-
+<div class="page company-page">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left">
+        <div class="header-section-name">Company Profile</div>
+      </div>
+      <div class="header-strip-right">
+        <div class="header-company-name">{{ company_name | upper }}</div>
+      </div>
+    </div>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="page-body">
     {% if company_tagline %}
-    <div style="font-family:var(--font-display);font-size:11pt;font-style:italic;color:var(--text-secondary);border-left:3px solid var(--gold);padding-left:14px;margin-bottom:24px;">
-        "{{ company_tagline }}"
-    </div>
+    <div class="company-tagline">"{{ company_tagline }}"</div>
     {% endif %}
-
-    <table class="data-table">
-        <tr><td class="label-cell">Company</td><td class="value-cell">{{ company_name | default_missing }}</td></tr>
-        <tr><td class="label-cell">Country</td><td class="value-cell">{{ company_country | default("Algeria") }} 🇩🇿</td></tr>
-        <tr><td class="label-cell">Years of Export</td><td class="value-cell">{{ company_export_years | default_missing }}</td></tr>
-        <tr><td class="label-cell">Markets Served</td><td class="value-cell">{% if company_served_markets %}{{ company_served_markets | join(', ') }}{% else %}<span class="missing">Not specified</span>{% endif %}</td></tr>
-        <tr><td class="label-cell">Main Activity</td><td class="value-cell">{{ company_main_activity | default_missing }}</td></tr>
+    <table class="meta-table">
+      {% if not (company_name | is_empty) %}<tr><td>Company</td><td>{{ company_name }}</td></tr>{% endif %}
+      {% if not (company_country | is_empty) %}<tr><td>Country</td><td>{{ company_country }}</td></tr>{% endif %}
+      {% if not (company_export_years | is_empty) %}<tr><td>Years of Export</td><td>{{ company_export_years }}</td></tr>{% endif %}
+      {% if not (company_served_markets | is_empty) %}<tr><td>Markets Served</td><td>{{ company_served_markets | join(', ') }}</td></tr>{% endif %}
+      {% if not (company_main_activity | is_empty) %}<tr><td>Main Activity</td><td>{{ company_main_activity }}</td></tr>{% endif %}
     </table>
-
-    <div class="section-header">
-        <span class="section-number">01</span>
-        <h2 class="section-title">Company Overview</h2>
-    </div>
-    <div class="data-section">
-        <p>{{ company_history | default_missing }}</p>
-    </div>
-
-    {% if company_industrial_capacity %}
-    <div class="section-header">
-        <span class="section-number">02</span>
-        <h2 class="section-title">Industrial Capacity</h2>
-    </div>
-    <div class="data-section">
-        <p>{{ company_industrial_capacity }}</p>
+    
+    <hr class="section-rule"/>
+    
+    {% if not (company_history | is_empty) %}
+    <div class="co-section">
+      <div class="co-section-head">
+        <span class="co-num">01</span>
+        <span class="co-title">Company Overview</span>
+      </div>
+      <div class="co-text">{{ company_history }}</div>
     </div>
     {% endif %}
-
-    {% if company_quality_vision %}
-    <div class="section-header">
-        <span class="section-number">03</span>
-        <h2 class="section-title">Quality Vision</h2>
-    </div>
-    <div class="data-section">
-        <p>{{ company_quality_vision }}</p>
-    </div>
-    {% endif %}
-
-    {% if company_esg_commitments %}
-    <div class="section-header">
-        <span class="section-number">04</span>
-        <h2 class="section-title">ESG Commitments</h2>
-    </div>
-    <div class="data-section">
-        <p>{{ company_esg_commitments }}</p>
+    
+    {% if not (company_industrial_capacity | is_empty) %}
+    <div class="co-section">
+      <div class="co-section-head">
+        <span class="co-num">02</span>
+        <span class="co-title">Industrial Capacity</span>
+      </div>
+      <div class="co-text">{{ company_industrial_capacity }}</div>
     </div>
     {% endif %}
-
+    
+    {% if not (company_quality_vision | is_empty) %}
+    <div class="co-section">
+      <div class="co-section-head">
+        <span class="co-num">03</span>
+        <span class="co-title">Quality Vision</span>
+      </div>
+      <div class="co-text">{{ company_quality_vision }}</div>
+    </div>
+    {% endif %}
+    
+    {% if not (company_esg_commitments | is_empty) %}
+    <div class="co-section">
+      <div class="co-section-head">
+        <span class="co-num">04</span>
+        <span class="co-title">ESG Commitments</span>
+      </div>
+      <div class="co-text">{{ company_esg_commitments }}</div>
+    </div>
+    {% endif %}
+  </div>
 </div>

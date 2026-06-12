@@ -120,7 +120,7 @@ def run_retrieval_log(sections: list) -> dict:
     Run retrieval for all 4 sections. Return dict of section -> formatted context.
     Logs all results to stdout per spec Part 5.
     """
-    from services.rag.vector_client import retrieve_context, format_retrieved_context
+    from modules.catalogue.services.rag.vector_client import retrieve_context, format_retrieved_context
 
     print("\nRETRIEVAL LOG:")
     retrieved = {}
@@ -183,7 +183,7 @@ async def run_section(func, ctx, forced_context: str) -> tuple:
     Patches _retrieve_section_context at the nlp_engine module level
     so the injected context replaces whatever the RAG system would return.
     """
-    import services.ai.nlp_engine as nlp
+    import modules.catalogue.services.ai.nlp_engine as nlp
 
     t0 = time.time()
     # Patch: replace _retrieve_section_context to return our forced context
@@ -234,14 +234,14 @@ def print_round(label: str, results: list):
 
 async def main():
     # ── Import generation functions ──────────────────────────────────────────
-    from services.ai.nlp_engine import (
+    from modules.catalogue.services.ai.nlp_engine import (
         generate_commercial_description,
         generate_buyer_benefits,
         generate_export_arguments,
         generate_esg_statement,
         _groq_model,
     )
-    from services.rag.vector_client import get_chroma_client, COLLECTION_NAME, get_embedding_function
+    from modules.catalogue.services.rag.vector_client import get_chroma_client, COLLECTION_NAME, get_embedding_function
 
     # ── Check RAG availability ───────────────────────────────────────────────
     try:

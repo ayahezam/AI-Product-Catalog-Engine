@@ -11,8 +11,8 @@ if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
-from services.ai.nlp_engine import _generate, _groq_model
-from services.rag.vector_client import retrieve_context, format_retrieved_context
+from modules.catalogue.services.ai.nlp_engine import _generate, _groq_model
+from modules.catalogue.services.rag.vector_client import retrieve_context, format_retrieved_context
 
 # ================================================================================
 # TEST PRODUCTS

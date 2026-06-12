@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from sqlalchemy import Column, DateTime, ForeignKey, String, JSON
 from sqlalchemy.orm import relationship
 
-from models.base_model import Base
+from modules.catalogue.models.base_model import Base
 
 
 def _utcnow() -> datetime:

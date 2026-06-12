@@ -16,23 +16,23 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.dependencies import (
+from modules.catalogue.api.dependencies import (
     get_db_session,
     get_app_settings,
     validate_image_file,
     validate_cert_file,
 )
 from config import Settings
-from models.company import Company
-from models.product import Product
-from models.generation_job import GenerationJob
+from modules.catalogue.models.company import Company
+from modules.catalogue.models.product import Product
+from modules.catalogue.models.generation_job import GenerationJob
 
 logger = structlog.get_logger(__name__)
 
 router = APIRouter(tags=["Generation"])
 
 
-from api.limiter import limiter
+from modules.catalogue.api.limiter import limiter
 
 @router.post("/generate", status_code=202)
 @limiter.limit("5/minute")
@@ -353,11 +353,11 @@ async def generate_catalogue(
         _r = _redis.from_url(settings.REDIS_URL, socket_connect_timeout=2)
         _r.ping()  # raises redis.ConnectionError if Redis is down
 
-        from tasks.celery_app import celery_app
+        from modules.catalogue.tasks.celery_app import celery_app
         if not celery_app.control.ping():
             raise Exception("No active Celery workers found")
 
-        from tasks.generation_task import generate_catalogue_task
+        from modules.catalogue.tasks.generation_task import generate_catalogue_task
         generate_catalogue_task.delay(job_id, product_id)
         celery_ok = True
     except Exception as exc:
@@ -365,7 +365,7 @@ async def generate_catalogue(
 
     if not celery_ok:
         # Fallback: run the generation pipeline inline as a background asyncio task
-        from tasks.inline_runner import run_generation_inline
+        from modules.catalogue.tasks.inline_runner import run_generation_inline
         background_tasks.add_task(run_generation_inline, job_id, product_id)
         logger.info("inline_generation_dispatched", job_id=job_id, product_id=product_id)
 
@@ -392,19 +392,33 @@ async def preview_translations(body: PreviewTranslationRequest):
     """
     On-the-fly translation preview for the Review Panel.
     """
-    from modules.nlp.services.translator import translate_text
-    
-    fields_to_translate = ["product_name_fr", "description_fr", "buyer_benefits_fr", "esg_statement_fr"]
+    from modules.nlp.services.translation import translate_single_field
+
+    # Map field names to field_type hints for richer translation context
+    field_type_map = {
+        "product_name_fr":   "product name",
+        "description_fr":    "product description",
+        "buyer_benefits_fr": "buyer benefit statement",
+        "esg_statement_fr":  "ESG statement",
+    }
+
+    fields_to_translate = list(field_type_map.keys())
     results = {}
-    
+
     for field in fields_to_translate:
         source_text = body.product_data.get(field, "")
         if source_text:
-            # We translate from the field's current value (which is likely French) to the target
-            results[field] = await translate_text(source_text, body.target_lang)
+            # translate_single_field returns {"value": str, "translated": bool, ...}
+            result = await translate_single_field(
+                text=source_text,
+                target_lang_code=body.target_lang,
+                source_lang_code="fr",
+                field_type=field_type_map.get(field, "product text"),
+            )
+            results[field] = result["value"]
         else:
             results[field] = ""
-            
+
     return {"translations": results}
 
 
@@ -517,8 +531,6 @@ async def download_catalogue(
         if company:
             company_name = company.name.replace(" ", "_")
 
-    import urllib.parse
-    
     # Sanitize filename (remove non-ascii or special chars that might break headers)
     safe_name = "".join(c for c in company_name if c.isalnum() or c in (' ', '_', '-')).strip().replace(" ", "_")
     if not safe_name:
@@ -539,10 +551,10 @@ async def debug_assembled_data(
     db: AsyncSession = Depends(get_db_session),
 ):
     """Debug endpoint: returns the raw assembled data dict for a product."""
-    from tasks.generation_task import _load_data
-    from tasks.pipeline import _ObjFromDict
-    from services.assembler import assemble_product_sheet_data
-    from services.compliance.engine import run_compliance_check
+    from modules.catalogue.tasks.generation_task import _load_data
+    from modules.catalogue.tasks.pipeline import _ObjFromDict
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.compliance.engine import run_compliance_check
     
     try:
         product_dict, company_dict = _load_data(product_id)
@@ -667,15 +679,16 @@ async def demo_coconut_oil(
     # ── 7. Dispatch Celery task (with inline fallback) ────────────────
     celery_ok = False
     try:
+        from config import settings
         import redis as _redis
         _r = _redis.from_url(settings.REDIS_URL, socket_connect_timeout=2)
         _r.ping()  # Raises redis.ConnectionError if Redis is down
 
-        from tasks.celery_app import celery_app
+        from modules.catalogue.tasks.celery_app import celery_app
         if not celery_app.control.ping(timeout=2):
             raise Exception("No active Celery workers found")
 
-        from tasks.generation_task import generate_catalogue_task
+        from modules.catalogue.tasks.generation_task import generate_catalogue_task
         generate_catalogue_task.delay(job_id, product_id)
         celery_ok = True
     except Exception as exc:
@@ -683,7 +696,7 @@ async def demo_coconut_oil(
 
     if not celery_ok:
         # Fallback: run the generation pipeline inline
-        from tasks.inline_runner import run_generation_inline
+        from modules.catalogue.tasks.inline_runner import run_generation_inline
         background_tasks.add_task(run_generation_inline, job_id, product_id)
         logger.info("demo_inline_generation_dispatched", job_id=job_id, product_id=product_id)
 

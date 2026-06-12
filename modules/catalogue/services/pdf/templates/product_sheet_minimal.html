@@ -1,0 +1,126 @@
+<div class="product-sheet">
+    <div class="sheet-header">
+        <span class="sheet-company-prefix">{{ company_name | upper }} PRODUCT SHEET:</span>
+        <span class="sheet-product-title">{{ product_name_en | default(product_name_fr) | upper }}</span>
+    </div>
+
+    <div class="product-title-section product-header">
+        <h1 class="main-product-name product-title">{{ product_name_en | default(product_name_fr) }}</h1>
+        <div class="main-product-meta">{{ brand | default(company_name) | upper }} | SKU: {{ product_sku | default('PENDING') }} {% if hs_code %}| HS: {{ hs_code }}{% endif %}</div>
+    </div>
+
+    <div class="product-content-grid">
+        <div class="content-main">
+            <!-- 1. Executive Summary -->
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">1.</span> Executive Summary</h2>
+                <div class="summary-text">
+                    {{ commercial_description_en | default(description_en) | default('A high-quality product designed for international markets.') }}
+                </div>
+                <div class="benefits-list">
+                    {% if buyer_benefits_en %}
+                        {% for benefit in buyer_benefits_en %}
+                        <div class="benefit-item">
+                            <span class="bullet">→</span>
+                            <span class="text">{{ benefit }}</span>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 2. Product Specifications -->
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">2.</span> Product Specifications</h2>
+                {% if quality_norms %}
+                <div class="quality-norms-box">Quality Standard: {{ quality_norms }}</div>
+                {% endif %}
+                <table class="specs-table">
+                    {% if not (composition | is_empty) %}<tr><th>Composition</th><td>{{ composition }}</td></tr>{% endif %}
+                    {% if not (net_weight | is_empty) %}<tr><th>Net Weight</th><td>{{ net_weight }}</td></tr>{% endif %}
+                    {% if not (dimensions | is_empty) %}<tr><th>Dimensions</th><td>{{ dimensions }}</td></tr>{% endif %}
+                    {% if not (shelf_life | is_empty) %}<tr><th>Shelf Life</th><td>{{ shelf_life }}</td></tr>{% endif %}
+                    {% if not (storage_conditions | is_empty) %}<tr><th>Storage</th><td>{{ storage_conditions }}</td></tr>{% endif %}
+                    {% if not (tests_performed | is_empty) %}<tr><th>Tests Performed</th><td>{{ tests_performed }}</td></tr>{% endif %}
+                    {% if not (applicable_norms | is_empty) %}<tr><th>Applicable Norms</th><td>{{ applicable_norms }}</td></tr>{% endif %}
+                </table>
+            </div>
+
+            <!-- 3. Regulatory Compliance -->
+            {% if regulatory_compliance_eu or regulatory_compliance_usa or regulatory_compliance_other %}
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">3.</span> Regulatory Compliance</h2>
+                <div class="compliance-strip">
+                    {% if regulatory_compliance_eu %}
+                    <div class="compliance-chip chip-eu">
+                        <span class="chip-label">European Union</span>
+                        <span class="chip-value">{{ regulatory_compliance_eu }}</span>
+                    </div>
+                    {% endif %}
+                    {% if regulatory_compliance_usa %}
+                    <div class="compliance-chip chip-usa">
+                        <span class="chip-label">United States (FDA)</span>
+                        <span class="chip-value">{{ regulatory_compliance_usa }}</span>
+                    </div>
+                    {% endif %}
+                    {% if regulatory_compliance_other %}
+                    <div class="compliance-chip chip-other">
+                        <span class="chip-label">Other Markets</span>
+                        <span class="chip-value">{{ regulatory_compliance_other }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 4. Supply Chain & Logistics -->
+            <div class="section-block">
+                <h2 class="numbered-title"><span class="number">4.</span> Supply Chain &amp; Logistics</h2>
+                <table class="specs-table">
+                    {% if not (packaging_description | is_empty) %}<tr><th>Packaging</th><td>{{ packaging_description }}</td></tr>{% endif %}
+                    {% if not (units_per_carton | is_empty) %}<tr><th>Units / Ctn</th><td>{{ units_per_carton }}</td></tr>{% endif %}
+                    {% if not (cartons_per_pallet | is_empty) %}<tr><th>Cartons / Pallet</th><td>{{ cartons_per_pallet }}</td></tr>{% endif %}
+                    {% if not (cbm_volume | is_empty) %}<tr><th>CBM Volume</th><td>{{ cbm_volume }}</td></tr>{% endif %}
+                    {% if not (country_of_origin | is_empty) %}<tr><th>Origin</th><td>{{ country_of_origin }}</td></tr>{% endif %}
+                </table>
+            </div>
+        </div>
+
+        <div class="content-sidebar">
+            <!-- Product Photo -->
+            {% set base64_val = product_photo_base64 | default(product_image_base64) %}
+            {% set has_image = (base64_val is defined and base64_val and base64_val | string | length > 100) %}
+            {% set has_url = (image_url is defined and image_url and not (image_url | is_empty)) %}
+
+            {% if has_image %}
+            <div class="product-image-container">
+                <img src="{% if 'data:image' in base64_val %}{{ base64_val }}{% else %}data:image/jpeg;base64,{{ base64_val }}{% endif %}" alt="{{ product_name_en | default('Product') }}" />
+            </div>
+            {% elif has_url %}
+            <div class="product-image-container">
+                <img src="{{ image_url }}" alt="{{ product_name_en | default('Product') }}" />
+            </div>
+            {% endif %}
+
+
+        </div>
+    </div>
+
+    <!-- Why Source From This Company? (Moved below floats for WeasyPrint safety) -->
+    <div class="section-block why-algeria-block" style="background: #f8f9fa; padding: 16px; border-left: 3px solid #c8a96e; margin-bottom: 20px; page-break-inside: avoid; break-inside: avoid;">
+        <h2 class="numbered-title"><span class="number">5.</span> Why Source From {{ company_country | default('Algeria') }}?</h2>
+        <div class="bullet-points">
+            {% if export_arguments_en %}
+                {% for arg in export_arguments_en[:3] %}
+                <div class="point" style="margin-bottom: 4px;">→ {{ arg }}</div>
+                {% endfor %}
+            {% else %}
+                <div class="point" style="margin-bottom: 4px;">→ Strategic location for EU/Africa</div>
+                <div class="point" style="margin-bottom: 4px;">→ Competitive energy &amp; labor costs</div>
+                <div class="point" style="margin-bottom: 4px;">→ Favorable trade agreements</div>
+            {% endif %}
+        </div>
+    </div>
+
+
+</div>

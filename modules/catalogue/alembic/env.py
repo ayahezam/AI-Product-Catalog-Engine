@@ -17,7 +17,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from database import Base
-from models import Company, Product, GenerationJob  # noqa: F401
+from modules.catalogue.models import Company, Product, GenerationJob  # noqa: F401
 
 # Alembic Config object
 config = context.config

@@ -1,35 +1,48 @@
-<div class="cover-page">
-    <div class="cover-header">
-        <div class="company-name-large">{{ company_name | upper }}</div>
-        <div class="product-catalogue-label">Product<br>Catalogue</div>
+<div class="page cover">
+  <div class="cover-sidebar"></div>
+  <div class="cover-body">
+    <div class="cover-eyebrow">Export-Ready Product Catalogue · {{ generation_year | default('2026') }}</div>
+    <div class="cover-company">
+      {% if company_logo_base64 %}
+      <img src="{{ company_logo_base64 }}" style="max-width: 200px; max-height: 80px; margin-bottom: 20px; display: block;" />
+      {% endif %}
+      {{ company_name | upper | replace(' ', '<br/>') | safe }}
     </div>
-
-    <div class="cover-main-title">
-        EXPORT-READY SPECIFICATIONS
-        <div class="generation-year">— {{ generation_year | default('2026') }}</div>
-    </div>
-
+    <div class="cover-divider"></div>
     {% if company_tagline %}
-    <div class="cover-tagline">"{{ company_tagline | lower }}"</div>
+    <div class="cover-tagline">"{{ company_tagline }}"</div>
     {% endif %}
 
-    <div style="flex:1;"></div>
-
-    <div class="cover-footer">
-        <div class="meta-item">
-            <span class="meta-label">ORIGIN</span>
-            <span class="meta-value">{{ company_country | default("Algeria") }} 🇩🇿</span>
+    <div class="cover-meta-grid">
+      <div class="cover-meta-row">
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Origin</div>
+          <div class="cover-meta-value">{{ company_country | default('Algeria') }}</div>
         </div>
-        <div class="meta-item">
-            <span class="meta-label">GENERATED</span>
-            <span class="meta-value">{{ generation_timestamp[:10] if generation_timestamp else '' }}</span>
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Target Markets</div>
+          <div class="cover-meta-value">
+            {% if target_markets %}{{ target_markets | join(' · ') }}{% else %}International{% endif %}
+          </div>
         </div>
-        <div class="meta-item-score">
-            <span class="meta-label">COMPLIANCE<br>SCORE</span>
-            <span class="meta-score-value">{{ compliance_score | default(0) }}</span>
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Generated</div>
+          <div class="cover-meta-value">{{ generation_timestamp[:10] if generation_timestamp else '2026-06-12' }}</div>
         </div>
-        <div class="meta-classification">
-            CLASSIFICATION <span class="confidential-text">Confidential — B2B Only</span>
+        <div class="cover-meta-cell">
+          <div class="cover-meta-label">Classification</div>
+          <div class="cover-meta-value" style="font-size: 8.5pt;">Confidential<br/>B2B Only</div>
         </div>
+      </div>
     </div>
+
+    <div class="cover-score-bar">
+      <div class="score-label">AI Compliance Score</div>
+      <div class="score-track"><div class="score-fill" style="width: {{ compliance_score | default(0) }}%;"></div></div>
+      <div class="score-badges">
+        <div class="score-badge-cell"><span class="score-num">{{ compliance_score | default('—') }} / 100</span></div>
+        <div class="score-badge-right"><span class="conf-badge">Human Review Required</span></div>
+      </div>
+    </div>
+  </div>
 </div>

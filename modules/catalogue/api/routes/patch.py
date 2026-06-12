@@ -21,11 +21,11 @@ from pydantic import BaseModel
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.dependencies import get_db_session, get_app_settings
+from modules.catalogue.api.dependencies import get_db_session, get_app_settings
 from config import Settings
-from models.product import Product
-from models.company import Company
-from models.generation_job import GenerationJob
+from modules.catalogue.models.product import Product
+from modules.catalogue.models.company import Company
+from modules.catalogue.models.generation_job import GenerationJob
 
 logger = structlog.get_logger(__name__)
 
@@ -113,10 +113,10 @@ async def _regenerate_pdf(
     Re-assembles the data (with one field overridden), re-renders PDF.
     Returns (main_pdf_path, {lang: path, ...})
     """
-    from services.assembler import assemble_product_sheet_data
-    from services.compliance.engine import run_compliance_check
-    from services.pdf.generator import generate_full_catalogue_pdf
-    from tasks.pipeline import _ObjFromDict
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.tasks.pipeline import _ObjFromDict
 
     product_obj = _ObjFromDict(product_dict)
     company_obj = _ObjFromDict(company_dict)
@@ -467,10 +467,10 @@ async def retranslate_field(
 
     # 4. Re-render PDF for that language only
     # We need to assemble the data for that language
-    from services.assembler import assemble_product_sheet_data
-    from services.compliance.engine import run_compliance_check
-    from services.pdf.generator import generate_full_catalogue_pdf
-    from tasks.pipeline import _ObjFromDict
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.tasks.pipeline import _ObjFromDict
     
     product_dict = {c.name: getattr(product, c.name) for c in product.__table__.columns}
     c_res = await db.execute(select(Company).where(Company.id == product.company_id))
@@ -575,10 +575,10 @@ async def change_language(
 
     # Re-use _regenerate_pdf but with new language
     # Actually _regenerate_pdf takes a patch field. I'll just use the logic from pipeline.py
-    from services.assembler import assemble_product_sheet_data
-    from services.compliance.engine import run_compliance_check
-    from services.pdf.generator import generate_full_catalogue_pdf
-    from tasks.pipeline import _ObjFromDict
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.tasks.pipeline import _ObjFromDict
     from modules.nlp.services.translation import translate_dict as _translate_dict
 
     compliance_result = await run_compliance_check(

@@ -74,7 +74,7 @@ async def main():
 
     # -- Step 1: Sanitize --
     _p("\n> STEP 1: Sanitizing data...")
-    from services.sanitizer import build_safe_prompt_context
+    from modules.catalogue.services.sanitizer import build_safe_prompt_context
     safe_ctx = build_safe_prompt_context(product_data)
     _p(f"  Removed {len(product_data) - len(safe_ctx)} sensitive fields")
 
@@ -82,7 +82,7 @@ async def main():
     _p(f"\n> STEP 2: Calling {provider} API for text generation...")
     _p("  Running 6 tasks SEQUENTIALLY (2s delay between each)...\n")
 
-    from services.ai.nlp_engine import (
+    from modules.catalogue.services.ai.nlp_engine import (
         generate_commercial_description,
         generate_buyer_benefits,
         generate_export_arguments,
@@ -183,7 +183,7 @@ async def main():
         ],
     }
 
-    from services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
     assembled = assemble_product_sheet_data(
         product=_ObjFromDict(product_data),
         company=_ObjFromDict(company_data),
@@ -191,7 +191,7 @@ async def main():
         ai_context=ai_context,
     )
 
-    from services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
     company_render = {k: v for k, v in assembled.items() if k.startswith("company_")}
     company_render.update({
         "generation_timestamp": assembled.get("generation_timestamp"),

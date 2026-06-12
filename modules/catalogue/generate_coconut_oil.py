@@ -176,7 +176,7 @@ class ObjFromDict:
 
 async def run_ai_generation(product_data: dict) -> dict:
     """Run all AI generation steps and return the ai_context dict."""
-    from services.ai.nlp_engine import (
+    from modules.catalogue.services.ai.nlp_engine import (
         generate_commercial_description,
         generate_buyer_benefits,
         generate_export_arguments,
@@ -263,7 +263,7 @@ async def run_ai_generation(product_data: dict) -> dict:
 
 async def run_image_generation(product_data: dict) -> dict:
     """Generate product image (Gemini or Pillow fallback)."""
-    from services.ai.image_generator import generate_product_image
+    from modules.catalogue.services.ai.image_generator import generate_product_image
 
     print("  → Generating product image...")
     t0 = time.time()
@@ -294,10 +294,10 @@ async def main():
     total_start = time.time()
 
     # Import modules
-    from services.assembler import assemble_product_sheet_data
-    from services.pdf.generator import generate_product_sheet_pdf, generate_full_catalogue_pdf
-    from services.compliance.engine import run_compliance_check
-    from services.completeness import calculate_data_completeness
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.pdf.generator import generate_product_sheet_pdf, generate_full_catalogue_pdf
+    from modules.catalogue.services.compliance.engine import run_compliance_check
+    from modules.catalogue.services.completeness import calculate_data_completeness
 
     # Ensure output directory exists
     Path("outputs").mkdir(exist_ok=True)

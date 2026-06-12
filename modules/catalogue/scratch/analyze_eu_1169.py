@@ -17,7 +17,7 @@ ENGINE_ROOT = MODULE_ROOT.parent.parent.resolve()
 sys.path.insert(0, str(ENGINE_ROOT))
 sys.path.insert(0, str(MODULE_ROOT))
 
-from services.rag.document_processor import extract_text_from_pdf
+from modules.catalogue.services.rag.document_processor import extract_text_from_pdf
 
 TEMP_PDF = MODULE_ROOT / "scratch" / "eu_1169_temp.pdf"
 

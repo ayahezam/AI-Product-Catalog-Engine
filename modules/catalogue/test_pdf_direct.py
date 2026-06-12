@@ -123,7 +123,7 @@ async def main():
     # -- 5. Run assembler ---
     print("\n> Running assembler...")
     
-    from services.assembler import assemble_product_sheet_data
+    from modules.catalogue.services.assembler import assemble_product_sheet_data
     assembled = assemble_product_sheet_data(
         product=product_obj,
         company=company_obj,
@@ -136,7 +136,7 @@ async def main():
     # -- 6. Generate PDF ---
     print("\n> Generating PDF via WeasyPrint...")
     
-    from services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
 
     company_render = {k: v for k, v in assembled.items() if k.startswith("company_")}
     company_render.update({

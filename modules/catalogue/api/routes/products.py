@@ -9,16 +9,16 @@ from fastapi import APIRouter, Depends, HTTPException, Header, File, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.dependencies import get_db_session, get_app_settings
+from modules.catalogue.api.dependencies import get_db_session, get_app_settings
 from config import Settings
-from models.product import Product
-from schemas.product import (
+from modules.catalogue.models.product import Product
+from modules.catalogue.schemas.product import (
     ProductPublicRead,
     ProductPrivateRead,
     ProductRead,
     ProductUpdate,
 )
-from schemas.generation import ValidateRequest
+from modules.catalogue.schemas.generation import ValidateRequest
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
@@ -110,7 +110,7 @@ async def update_product(
     if content_changed:
         import hashlib
         import json
-        from models.product_version import ProductVersion
+        from modules.catalogue.models.product_version import ProductVersion
         
         # Serialize old state
         # Create a dict of the current state, handling bytes/properties
@@ -150,8 +150,8 @@ async def update_product(
         # Dispatch re-generation task
         try:
             import uuid
-            from models.generation_job import GenerationJob
-            from tasks.generation_task import generate_catalogue_task
+            from modules.catalogue.models.generation_job import GenerationJob
+            from modules.catalogue.tasks.generation_task import generate_catalogue_task
 
             job = GenerationJob(
                 id=str(uuid.uuid4()),
@@ -243,7 +243,7 @@ async def bulk_import_products(
     if not file.filename.endswith(('.xlsx', '.xls')):
         raise HTTPException(status_code=400, detail="Only Excel files (.xlsx, .xls) are supported.")
 
-    from services.import_engine import process_excel_import
+    from modules.catalogue.services.import_engine import process_excel_import
     try:
         import_result = await process_excel_import(file, company_id)
     except Exception as e:

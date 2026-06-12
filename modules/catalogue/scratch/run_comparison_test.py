@@ -25,7 +25,7 @@ sys.path.insert(0, str(ENGINE_ROOT))
 sys.path.insert(0, str(MODULE_ROOT))
 os.chdir(MODULE_ROOT)
 
-from services.ai.nlp_engine import (
+from modules.catalogue.services.ai.nlp_engine import (
     generate_commercial_description,
     generate_buyer_benefits,
     generate_esg_statement,

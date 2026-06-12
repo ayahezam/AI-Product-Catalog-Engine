@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import structlog
 
 from database import async_session_factory
-from tasks.pipeline import run_core_pipeline
+from modules.catalogue.tasks.pipeline import run_core_pipeline
 
 logger = structlog.get_logger(__name__)
 
@@ -37,8 +37,8 @@ async def _update_product_async(product_id: str, **kwargs):
 
 async def _load_data_async(product_id: str):
     from sqlalchemy import select
-    from models.product import Product
-    from models.company import Company
+    from modules.catalogue.models.product import Product
+    from modules.catalogue.models.company import Company
     async with async_session_factory() as session:
         p_res = await session.execute(select(Product).where(Product.id == product_id))
         product = p_res.scalar_one_or_none()
@@ -54,7 +54,7 @@ async def _load_data_async(product_id: str):
 
 async def _load_job_async(job_id: str):
     from sqlalchemy import select
-    from models.generation_job import GenerationJob
+    from modules.catalogue.models.generation_job import GenerationJob
     async with async_session_factory() as session:
         j_res = await session.execute(select(GenerationJob).where(GenerationJob.id == job_id))
         job = j_res.scalar_one_or_none()

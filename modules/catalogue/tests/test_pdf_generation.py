@@ -28,7 +28,7 @@ weasyprint_required = pytest.mark.skipif(
 @pytest.mark.asyncio
 async def test_product_sheet_pdf_generated_not_empty(sample_assembled_data):
     """Call generate_product_sheet_pdf with sample data. Assert non-empty bytes."""
-    from services.pdf.generator import generate_product_sheet_pdf
+    from modules.catalogue.services.pdf.generator import generate_product_sheet_pdf
 
     pdf_bytes = await generate_product_sheet_pdf(sample_assembled_data)
 
@@ -39,7 +39,7 @@ async def test_product_sheet_pdf_generated_not_empty(sample_assembled_data):
 def test_all_10_sections_present_in_pdf(sample_assembled_data):
     """Render product_sheet.html. Assert all 10 section headers present."""
     # Use the generator's pre-configured Jinja2 env (has default_missing filter)
-    from services.pdf.generator import _jinja_env
+    from modules.catalogue.services.pdf.generator import _jinja_env
     template = _jinja_env.get_template("product_sheet.html")
 
     html = template.render(**sample_assembled_data)
@@ -63,7 +63,7 @@ def test_all_10_sections_present_in_pdf(sample_assembled_data):
 
 def test_missing_field_shows_not_provided(sample_assembled_data):
     """Pass None for composition. Assert 'Not provided' appears."""
-    from services.pdf.generator import _jinja_env
+    from modules.catalogue.services.pdf.generator import _jinja_env
     template = _jinja_env.get_template("product_sheet.html")
 
     data = dict(sample_assembled_data)
@@ -77,7 +77,7 @@ def test_missing_field_shows_not_provided(sample_assembled_data):
 
 def test_sensitive_fields_appear_in_pdf(sample_assembled_data):
     """Pass moq and price_indicative. Assert both appear in rendered HTML."""
-    from services.pdf.generator import _jinja_env
+    from modules.catalogue.services.pdf.generator import _jinja_env
     template = _jinja_env.get_template("product_sheet.html")
 
     data = dict(sample_assembled_data)
@@ -94,7 +94,7 @@ def test_sensitive_fields_appear_in_pdf(sample_assembled_data):
 @pytest.mark.asyncio
 async def test_full_catalogue_pdf_generated(sample_assembled_data):
     """Generate full catalogue with company + 2 products. Assert large PDF."""
-    from services.pdf.generator import generate_full_catalogue_pdf
+    from modules.catalogue.services.pdf.generator import generate_full_catalogue_pdf
 
     company_data = {k: v for k, v in sample_assembled_data.items() if k.startswith("company_")}
     company_data.update({

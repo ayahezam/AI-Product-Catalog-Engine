@@ -64,7 +64,7 @@ class TestCommercialDescription:
     @pytest.mark.asyncio
     async def test_description_has_minimum_length(self):
         """AI description must be at least 100 characters."""
-        from services.ai.nlp_engine import generate_commercial_description
+        from modules.catalogue.services.ai.nlp_engine import generate_commercial_description
         ai_text = (
             "This premium extra-virgin olive oil from Algeria's Tell Atlas region "
             "is cold-pressed within 6 hours of harvest, delivering exceptional flavour "
@@ -78,7 +78,7 @@ class TestCommercialDescription:
     @pytest.mark.asyncio
     async def test_description_does_not_fabricate_certs(self):
         """AI description must not introduce certifications not in the product context."""
-        from services.ai.nlp_engine import generate_commercial_description
+        from modules.catalogue.services.ai.nlp_engine import generate_commercial_description
         ai_text = "Great oil with Ecocert certification. Available FOB Algiers."
         with _mock_generate(ai_text):
             result = await generate_commercial_description(PRODUCT_CTX)
@@ -90,7 +90,7 @@ class TestCommercialDescription:
     @pytest.mark.asyncio
     async def test_description_fallback_on_api_error(self):
         """On API failure, must return a non-empty placeholder string."""
-        from services.ai.nlp_engine import generate_commercial_description
+        from modules.catalogue.services.ai.nlp_engine import generate_commercial_description
         with patch("services.ai.nlp_engine._generate", side_effect=RuntimeError("all providers failed")):
             result = await generate_commercial_description(PRODUCT_CTX)
         assert isinstance(result, str)
@@ -106,7 +106,7 @@ class TestBuyerBenefits:
     @pytest.mark.asyncio
     async def test_returns_list_of_four(self):
         """generate_buyer_benefits must return exactly 4 items."""
-        from services.ai.nlp_engine import generate_buyer_benefits
+        from modules.catalogue.services.ai.nlp_engine import generate_buyer_benefits
         mock_response = json.dumps([
             "Ultra-low acidity ≤0.3% guarantees premium quality",
             "Full traceability from grove to bottle",
@@ -121,7 +121,7 @@ class TestBuyerBenefits:
     @pytest.mark.asyncio
     async def test_benefits_are_non_empty_strings(self):
         """Every benefit in the returned list must be a non-empty string."""
-        from services.ai.nlp_engine import generate_buyer_benefits
+        from modules.catalogue.services.ai.nlp_engine import generate_buyer_benefits
         mock_response = json.dumps([
             "Benefit one",
             "Benefit two",
@@ -136,7 +136,7 @@ class TestBuyerBenefits:
     @pytest.mark.asyncio
     async def test_benefits_fallback_returns_list(self):
         """On failure, must return a list (possibly empty), never raise."""
-        from services.ai.nlp_engine import generate_buyer_benefits
+        from modules.catalogue.services.ai.nlp_engine import generate_buyer_benefits
         with patch("services.ai.nlp_engine._generate", side_effect=RuntimeError("fail")):
             result = await generate_buyer_benefits(PRODUCT_CTX)
         assert isinstance(result, list)
@@ -151,7 +151,7 @@ class TestExportArguments:
     @pytest.mark.asyncio
     async def test_returns_3_to_4_arguments(self):
         """generate_export_arguments must return 3-4 items."""
-        from services.ai.nlp_engine import generate_export_arguments
+        from modules.catalogue.services.ai.nlp_engine import generate_export_arguments
         mock_response = json.dumps([
             "Competitive pricing vs Italian/Spanish oils",
             "Proximity to EU — 3-5 day sea transit",
@@ -164,7 +164,7 @@ class TestExportArguments:
     @pytest.mark.asyncio
     async def test_arguments_are_strings(self):
         """All export arguments must be strings."""
-        from services.ai.nlp_engine import generate_export_arguments
+        from modules.catalogue.services.ai.nlp_engine import generate_export_arguments
         mock_response = json.dumps(["Arg 1", "Arg 2", "Arg 3"])
         with _mock_generate(mock_response):
             result = await generate_export_arguments(PRODUCT_CTX)
@@ -181,7 +181,7 @@ class TestEsgStatement:
     @pytest.mark.asyncio
     async def test_esg_is_non_empty_string(self):
         """generate_esg_statement must return a non-empty string."""
-        from services.ai.nlp_engine import generate_esg_statement
+        from modules.catalogue.services.ai.nlp_engine import generate_esg_statement
         mock_text = (
             "Huileries du Tell integrates sustainability across its value chain. "
             "The facility operates on 40% solar energy and recycles all olive pomace "
@@ -195,7 +195,7 @@ class TestEsgStatement:
     @pytest.mark.asyncio
     async def test_esg_fallback_on_failure(self):
         """On failure, must return empty string, not raise."""
-        from services.ai.nlp_engine import generate_esg_statement
+        from modules.catalogue.services.ai.nlp_engine import generate_esg_statement
         with patch("services.ai.nlp_engine._generate", side_effect=RuntimeError("fail")):
             result = await generate_esg_statement(PRODUCT_CTX)
         assert isinstance(result, str)
@@ -211,7 +211,7 @@ class TestHsCodeSuggestion:
     async def test_hs_code_format(self):
         """Suggested HS code must contain a XXXX.XX pattern."""
         import re
-        from services.ai.nlp_engine import suggest_hs_code
+        from modules.catalogue.services.ai.nlp_engine import suggest_hs_code
         mock_response = "1509.10 - Virgin olive oil, not chemically modified"
         with _mock_generate(mock_response):
             result = await suggest_hs_code(PRODUCT_CTX)
@@ -223,7 +223,7 @@ class TestHsCodeSuggestion:
     @pytest.mark.asyncio
     async def test_hs_code_never_returns_placeholder(self):
         """HS code suggestion must never return '0000.00'."""
-        from services.ai.nlp_engine import suggest_hs_code
+        from modules.catalogue.services.ai.nlp_engine import suggest_hs_code
         # Even if AI returns '0000.00', the assembler should sanitize it
         mock_response = "0000.00 - unknown"
         with _mock_generate(mock_response):
@@ -235,7 +235,7 @@ class TestHsCodeSuggestion:
     @pytest.mark.asyncio
     async def test_hs_code_fallback_is_empty_string(self):
         """On failure, suggest_hs_code must return empty string."""
-        from services.ai.nlp_engine import suggest_hs_code
+        from modules.catalogue.services.ai.nlp_engine import suggest_hs_code
         with patch("services.ai.nlp_engine._generate", side_effect=RuntimeError("fail")):
             result = await suggest_hs_code(PRODUCT_CTX)
         assert isinstance(result, str)
@@ -250,7 +250,7 @@ class TestProductNameEn:
     @pytest.mark.asyncio
     async def test_name_en_is_concise(self):
         """AI-generated English product name must be ≤10 words."""
-        from services.ai.nlp_engine import generate_product_name_en
+        from modules.catalogue.services.ai.nlp_engine import generate_product_name_en
         mock_name = "Extra-Virgin Olive Oil — Early Harvest"
         with _mock_generate(mock_name):
             result = await generate_product_name_en(PRODUCT_CTX)
@@ -260,7 +260,7 @@ class TestProductNameEn:
     @pytest.mark.asyncio
     async def test_name_en_fallback_uses_fr_name(self):
         """On failure, must fall back to product_name_fr, not raise."""
-        from services.ai.nlp_engine import generate_product_name_en
+        from modules.catalogue.services.ai.nlp_engine import generate_product_name_en
         ctx = dict(PRODUCT_CTX)
         ctx["product_name_en"] = ""
         with patch("services.ai.nlp_engine._generate", side_effect=RuntimeError("fail")):
@@ -319,7 +319,7 @@ class TestAiAssemblerSheetCompliance:
 
     def test_hs_code_0000_is_replaced_by_ai_suggestion(self):
         """Assembler must replace '0000.00' HS code with AI suggestion."""
-        from services.assembler import assemble_product_sheet_data
+        from modules.catalogue.services.assembler import assemble_product_sheet_data
         product = self._make_product(hs_code="0000.00")
         company = self._make_company()
         compliance = {"score": 80, "flags": [], "blocking_issues": [],
@@ -344,7 +344,7 @@ class TestAiAssemblerSheetCompliance:
 
     def test_ai_description_takes_precedence_over_manual(self):
         """AI commercial description must override the manual description_en."""
-        from services.assembler import assemble_product_sheet_data
+        from modules.catalogue.services.assembler import assemble_product_sheet_data
         product = self._make_product()
         company = self._make_company()
         compliance = {"score": 80, "flags": [], "blocking_issues": [],
@@ -364,7 +364,7 @@ class TestAiAssemblerSheetCompliance:
 
     def test_assembler_without_ai_uses_manual_fields(self):
         """Without AI context, assembler must use manual product fields."""
-        from services.assembler import assemble_product_sheet_data
+        from modules.catalogue.services.assembler import assemble_product_sheet_data
         product = self._make_product()
         company = self._make_company()
         compliance = {"score": 70, "flags": [], "blocking_issues": [],
@@ -374,7 +374,7 @@ class TestAiAssemblerSheetCompliance:
 
     def test_all_10_sections_have_keys(self):
         """Assembled data must contain keys for all 10 product sheet sections."""
-        from services.assembler import assemble_product_sheet_data
+        from modules.catalogue.services.assembler import assemble_product_sheet_data
         product = self._make_product()
         company = self._make_company()
         compliance = {"score": 70, "flags": [], "blocking_issues": [],
@@ -413,7 +413,7 @@ class TestAiAssemblerSheetCompliance:
 
     def test_compliance_score_in_range(self):
         """Compliance score in assembled data must be 0-100."""
-        from services.assembler import assemble_product_sheet_data
+        from modules.catalogue.services.assembler import assemble_product_sheet_data
         product = self._make_product()
         company = self._make_company()
         for score in (0, 50, 85, 100):

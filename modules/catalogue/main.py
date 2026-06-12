@@ -70,7 +70,7 @@ async def lifespan(app: FastAPI):
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
-from api.limiter import limiter
+from modules.catalogue.api.limiter import limiter
 
 # ── Create FastAPI app ──────────────────────────────────────────────────
 app = FastAPI(
@@ -102,9 +102,9 @@ static_dir.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
 # ── Register API routes ─────────────────────────────────────────────────
-from api.routes.health import router as health_router
-from api.routes.generation import router as generation_router
-from api.routes.products import router as products_router
+from modules.catalogue.api.routes.health import router as health_router
+from modules.catalogue.api.routes.generation import router as generation_router
+from modules.catalogue.api.routes.products import router as products_router
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(generation_router, prefix="/api/v1")

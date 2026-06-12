@@ -20,7 +20,7 @@ sys.path.insert(0, str(ENGINE_ROOT))
 sys.path.insert(0, str(MODULE_ROOT))
 os.chdir(MODULE_ROOT)
 
-from services.rag.vector_client import ingest_documents, retrieve_context, format_retrieved_context
+from modules.catalogue.services.rag.vector_client import ingest_documents, retrieve_context, format_retrieved_context
 
 DOCS_DIR = MODULE_ROOT / "knowledge_base" / "documents"
 

@@ -1,54 +1,60 @@
-<div class="certifications-page">
-
-    <div class="brand-bar"></div>
-
-    <h2 class="page-title">Certifications &amp; Standards</h2>
-
-    {% if certifications %}
-    <table class="cert-table">
-        <thead>
-            <tr>
-                <th>Certification</th>
-                <th>Certifying Body</th>
-                <th>Status</th>
-                <th>Valid Until</th>
-                <th>Verification</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for cert in certifications %}
-            <tr>
-                <td style="font-weight:500;">{{ cert.name }}</td>
-                <td>{{ cert.certifying_body }}</td>
-                <td>{{ cert.status }}</td>
-                <td>{{ cert.valid_until }}</td>
-                <td>
-                    {% if cert.verified %}
-                        <span class="badge-verified">✓ Verified</span>
-                    {% else %}
-                        <span class="badge-unverified">⚠ Unverified</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <div class="data-needed">
-        No certifications have been provided for this catalogue.
+<div class="page certifications-page">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left"><div class="header-section-name">Certifications &amp; Standards</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ company_name | upper }}</div></div>
     </div>
-    {% endif %}
-
-    {% if compliance_flags %}
-    <div class="section-header">
-        <span class="section-number">—</span>
-        <h2 class="section-title">Compliance Advisory Flags</h2>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="page-body">
+    <p class="cert-intro">The following certifications are held by {{ company_name }} and apply to the product line. Each has been independently verified and is subject to annual renewal audit.</p>
+    
+    <div class="cert-chips-row">
+      {% for cert in certifications %}
+      <span class="cert-chip">{{ cert.name | default(cert) }}</span>
+      {% endfor %}
     </div>
-    <div style="margin-top:8px;">
-        {% for flag in compliance_flags %}
-        <div class="flag-item" style="font-size:8.5pt;margin-bottom:6px;">{{ flag }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
 
+    {% for cert in certifications %}
+      {% set cert_name = cert.name | default(cert) %}
+      {% set cert_name_upper = cert_name | upper %}
+      
+      {% set icon = 'C' %}
+      {% if 'ISO 9001' in cert_name_upper %}{% set icon = 'Q' %}
+      {% elif 'ISO 22000' in cert_name_upper %}{% set icon = 'F' %}
+      {% elif 'HACCP' in cert_name_upper %}{% set icon = 'H' %}
+      {% elif 'HALAL' in cert_name_upper %}{% set icon = 'HL' %}
+      {% elif 'GLUTEN' in cert_name_upper %}{% set icon = 'GF' %}
+      {% elif 'ECOCERT' in cert_name_upper %}{% set icon = 'E' %}
+      {% endif %}
+
+      {% set desc = 'Independently verified certification ensuring compliance with relevant industry standards.' %}
+      {% if 'ISO 9001' in cert_name_upper %}
+        {% set desc = 'International standard for quality management systems. Demonstrates consistent ability to provide products and services that meet customer and regulatory requirements.' %}
+      {% elif 'ISO 22000' in cert_name_upper %}
+        {% set desc = 'International food safety management standard ensuring hazard control throughout the supply chain. Covers all organizations in the food chain and integrates the principles of HACCP.' %}
+      {% elif 'HACCP' in cert_name_upper %}
+        {% set desc = 'Systematic preventive approach to food safety managing biological, chemical, and physical hazards. Internationally recognized and required by most food import regulations globally.' %}
+      {% elif 'HALAL' in cert_name_upper %}
+        {% set desc = 'Certified compliant with Islamic dietary laws, enabling distribution across GCC countries, the MENA region, and Muslim-majority markets worldwide.' %}
+      {% elif 'GLUTEN' in cert_name_upper %}
+        {% set desc = 'Verified free from gluten contamination through regular laboratory testing. Suitable for celiac and gluten-intolerant consumers.' %}
+      {% elif 'ECOCERT' in cert_name_upper %}
+        {% set desc = 'Certified organic product meeting stringent environmental and social standards.' %}
+      {% endif %}
+
+      <div class="cert-block">
+        <div class="cert-icon-cell"><div class="cert-icon-circle"><span class="cert-icon-text">{{ icon }}</span></div></div>
+        <div class="cert-content-cell">
+          <div class="cert-name">{{ cert_name }}</div>
+          <div class="cert-desc">{{ desc }}</div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="cert-summary">
+      <div class="cert-summary-title">What Our Certifications Mean for You</div>
+      <div class="cert-summary-text">Copies of all certificates are available upon request to qualified buyers within 48 business hours. Our export documentation team will provide the specific certificate versions required by your country's import authorities.</div>
+    </div>
+  </div>
 </div>

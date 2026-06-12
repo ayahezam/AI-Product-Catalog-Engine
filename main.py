@@ -12,8 +12,7 @@ from pathlib import Path
 # Load environment variables from .env file into os.environ
 load_dotenv(Path(__file__).parent / ".env", override=True)
 
-# --- QUICK FIX FOR MODULES/CATALOGUE IMPORTS ---
-sys.path.append(str(Path(__file__).parent / "modules" / "catalogue"))
+
 
 import structlog
 from fastapi import FastAPI

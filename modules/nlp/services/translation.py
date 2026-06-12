@@ -374,20 +374,9 @@ async def call_gemini(
         try:
             return await asyncio.to_thread(_do_gemini)
 
-        except Exception as e:
-            # Catch all exceptions for now to allow fallback chain to proceed
-            # but log if it's a quota issue
-            error_str = str(e)
-            if "429" in error_str or "RESOURCE_EXHAUSTED" in error_str:
-                wait = 2 ** (attempt + 1)
-                logger.warning(
-                    f"Gemini quota/unavailable error on attempt "
-                    f"{attempt + 1}/3. Retrying in {wait}s. Error: {e}"
-                )
-                last_exception = e
-                await asyncio.sleep(wait)
-
         except httpx.HTTPStatusError as e:
+            # Specific handler must come BEFORE broad Exception.
+            # Handles rate limits (429) and temporary unavailability (503).
             status = e.response.status_code
             if status in (429, 503):
                 wait = 2 ** (attempt + 1)
@@ -405,8 +394,21 @@ async def call_gemini(
                 raise
 
         except Exception as e:
-            logger.error(f"Gemini unexpected error: {e}")
-            raise
+            # Broad catch: handles SDK-level quota errors that surface as
+            # plain exceptions (e.g. google-genai raises ResourceExhausted
+            # as a grpc exception, not an httpx error).
+            error_str = str(e)
+            if "429" in error_str or "RESOURCE_EXHAUSTED" in error_str:
+                wait = 2 ** (attempt + 1)
+                logger.warning(
+                    f"Gemini quota/unavailable error on attempt "
+                    f"{attempt + 1}/3. Retrying in {wait}s. Error: {e}"
+                )
+                last_exception = e
+                await asyncio.sleep(wait)
+            else:
+                logger.error(f"Gemini unexpected error: {e}")
+                raise
 
     logger.error(
         f"Gemini failed after 3 attempts. Last error: {last_exception}"

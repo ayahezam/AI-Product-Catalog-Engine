@@ -27,7 +27,7 @@ sys.path.insert(0, str(MODULE_ROOT))
 os.chdir(MODULE_ROOT)          # so config.py finds .env in cwd
 
 # --- Now we can import our processor ----------------------------------------
-from services.rag.document_processor import process_document
+from modules.catalogue.services.rag.document_processor import process_document
 
 # --- Codex PDF URLs ---------------------------------------------------------
 # Direct download link for CODEX STAN 1-1985

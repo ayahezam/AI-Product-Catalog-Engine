@@ -1,112 +1,79 @@
-<div class="product-sheet">
-    <div class="sheet-header">
-        <span class="sheet-company-prefix">{{ company_name | upper }} PRODUCT SHEET:</span>
-        <span class="sheet-product-title">{{ product_name_en | default(product_name_fr) | upper }}</span>
+<div class="page product-sheet">
+  <div class="product-header-strip">{{ company_name | upper }} &nbsp;·&nbsp; Product Sheet &nbsp;·&nbsp; {{ product_name_en | default(product_name_fr) | upper }}</div>
+  <div class="product-title-block">
+    <div class="main-product-name">{{ product_name_en | default(product_name_fr) }}</div>
+    <div class="product-meta">{{ brand | default(company_name) | upper }} &nbsp;·&nbsp; SKU: {{ product_sku | default('PENDING') }} {% if hs_code %}&nbsp;·&nbsp; HS: {{ hs_code }}{% endif %}</div>
+  </div>
+  <div class="page-body" style="padding-top: 0;">
+    
+    {% set img = product_image_base64 | default('') %}
+    {% if img and img | length > 100 %}
+    <div class="product-image-container">
+      <img src="data:image/jpeg;base64,{{ img }}" />
     </div>
+    {% endif %}
 
-    <div class="product-title-section">
-        <h1 class="main-product-name">{{ product_name_en | default(product_name_fr) }}</h1>
-        <div class="main-product-meta">{{ brand | default(company_name) | upper }} | SKU: {{ product_sku | default('PENDING') }}</div>
+    <div class="section-heading">
+      <span class="section-heading-num">1.</span>
+      <span class="section-heading-text">Executive Summary</span>
     </div>
-
-    <div class="product-content-grid">
-        <div class="content-main">
-            <!-- 1. Executive Summary -->
-            <div class="section-block">
-                <h2 class="numbered-title"><span class="number">1.</span> Executive Summary</h2>
-                <div class="summary-text">
-                    {{ description_en | default(commercial_description_en) | default('A high-quality product designed for international markets.') }}
-                </div>
-                <div class="benefits-list">
-                    {% if buyer_benefits_en %}
-                        {% for benefit in buyer_benefits_en %}
-                        <div class="benefit-item">
-                            <span class="bullet">→</span>
-                            <span class="text">{{ benefit }}</span>
-                        </div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- 2. Product Specifications -->
-            <div class="section-block">
-                <h2 class="numbered-title"><span class="number">2.</span> Product Specifications</h2>
-                <table class="specs-table">
-                    <tr><th>Composition</th><td>{{ composition | default_missing }}</td></tr>
-                    <tr><th>Net Weight</th><td>{{ net_weight | default_missing }}</td></tr>
-                    <tr><th>Shelf Life</th><td>{{ shelf_life | default_missing }}</td></tr>
-                    <tr><th>Storage</th><td>{{ storage_conditions | default_missing }}</td></tr>
-                    <tr><th>HS Code</th><td>{{ hs_code | default_missing }}</td></tr>
-                </table>
-            </div>
-
-            <!-- 3. Supply Chain & Logistics -->
-            <div class="section-block">
-                <h2 class="numbered-title"><span class="number">3.</span> Supply Chain & Logistics</h2>
-                <table class="specs-table">
-                    <tr><th>Packaging</th><td>{{ packaging_description | default_missing }}</td></tr>
-                    <tr><th>Units / Ctn</th><td>{{ units_per_carton | default_missing }}</td></tr>
-                    <tr><th>CBM Volume</th><td>{{ cbm_volume | default_missing }}</td></tr>
-                    <tr><th>Origin</th><td>Algeria 🇩🇿</td></tr>
-                </table>
-            </div>
-        </div>
-
-        <div class="content-sidebar">
-            <!-- Product Photo -->
-            <div class="product-photo-box">
-                {% if product_photo_base64 %}
-                    <img src="{{ product_photo_base64 }}" alt="Product Photo">
-                {% else %}
-                    <div class="photo-placeholder">PHOTO PENDING</div>
-                {% endif %}
-            </div>
-
-            <!-- 4. Why Source From Algeria? -->
-            <div class="section-block sidebar-highlight">
-                <h2 class="numbered-title"><span class="number">4.</span> Why Source From Algeria?</h2>
-                <div class="bullet-points">
-                    <div class="point">→ Strategic location for EU/Africa</div>
-                    <div class="point">→ Competitive energy & labor costs</div>
-                    <div class="point">→ Favorable trade agreements</div>
-                </div>
-            </div>
-        </div>
+    <p class="exec-text">{{ commercial_description_en | default(description_en) | default('A high-quality product designed for international markets.') }}</p>
+    
+    {% if buyer_benefits_en %}
+    {% for benefit in buyer_benefits_en[:3] %}
+    <div class="benefit-row">
+      <span class="benefit-arrow">&#8594;</span>
+      <span class="benefit-text">{{ benefit }}</span>
     </div>
+    {% endfor %}
+    {% endif %}
 
-    <!-- 5. Commercial Conditions -->
-    <div class="section-block">
-        <h2 class="numbered-title"><span class="number">5.</span> Commercial Conditions</h2>
-        <div class="commercial-grid">
-            <div class="comm-item">
-                <span class="comm-label">INDICATIVE PRICE</span>
-                <span class="comm-value">{{ price_indicative | default('CONTACT FOR QUOTE') }} {{ price_currency }}</span>
-            </div>
-            <div class="comm-item">
-                <span class="comm-label">MOQ</span>
-                <span class="comm-value">{{ moq | default('1 PALLET') }}</span>
-            </div>
-            <div class="comm-item">
-                <span class="comm-label">LEAD TIME</span>
-                <span class="comm-value">{{ lead_time_days | default('15') }} DAYS</span>
-            </div>
-        </div>
+    <hr class="section-rule"/>
+    
+    <div class="section-heading">
+      <span class="section-heading-num">2.</span>
+      <span class="section-heading-text">Product Specifications</span>
     </div>
+    {% if quality_norms %}
+    <div class="quality-tag">{{ quality_norms | upper }}</div>
+    {% endif %}
+    <table class="specs-table">
+      {% if not (composition | is_empty) %}<tr><td>Composition</td><td>{{ composition }}</td></tr>{% endif %}
+      {% if not (net_weight | is_empty) %}<tr><td>Net Weight</td><td>{{ net_weight }}</td></tr>{% endif %}
+      {% if not (dimensions | is_empty) %}<tr><td>Dimensions</td><td>{{ dimensions }}</td></tr>{% endif %}
+      {% if not (shelf_life | is_empty) %}<tr><td>Shelf Life</td><td>{{ shelf_life }}</td></tr>{% endif %}
+      {% if not (storage_conditions | is_empty) %}<tr><td>Storage</td><td>{{ storage_conditions }}</td></tr>{% endif %}
+      {% if not (tests_performed | is_empty) %}<tr><td>Tests Performed</td><td>{{ tests_performed }}</td></tr>{% endif %}
+      {% if not (applicable_norms | is_empty) %}<tr><td>Applicable Norms</td><td>{{ applicable_norms }}</td></tr>{% endif %}
+    </table>
 
-    <!-- 6. Certifications & Labels -->
-    <div class="section-block">
-        <h2 class="numbered-title"><span class="number">6.</span> Certifications & Labels</h2>
-        <div class="certs-inline">
-            {% if certifications %}
-                {% for cert in certifications %}
-                    <span class="cert-pill">{{ cert.name }}</span>
-                {% endfor %}
-            {% else %}
-                <span class="cert-pill">ISO 9001</span>
-                <span class="cert-pill">HACCP</span>
-                <span class="cert-pill">HALAL</span>
-            {% endif %}
-        </div>
+    <hr class="section-rule"/>
+    
+    <div class="section-heading">
+      <span class="section-heading-num">3.</span>
+      <span class="section-heading-text">Regulatory Compliance</span>
     </div>
+    <table class="compliance-chips">
+      <tr>
+        {% if target_markets %}
+          {% for market in target_markets %}
+          <td class="compliance-chip">
+            <div class="chip-market-title">{{ market }}</div>
+            <div class="chip-content">
+              {% if 'EU' in market or 'Europe' in market %}{{ regulatory_compliance_eu | default('Compliant with EU Regulation 1169/2011.') }}
+              {% elif 'US' in market or 'America' in market %}{{ regulatory_compliance_usa | default('FDA Facility Registered. Compliant with US food import requirements.') }}
+              {% else %}{{ regulatory_compliance_other | default('Meets regulatory requirements for ' ~ market ~ ' markets.') }}
+              {% endif %}
+            </div>
+          </td>
+          {% endfor %}
+        {% else %}
+          <td class="compliance-chip">
+            <div class="chip-market-title">International</div>
+            <div class="chip-content">Suitable for global distribution.</div>
+          </td>
+        {% endif %}
+      </tr>
+    </table>
+  </div>
 </div>

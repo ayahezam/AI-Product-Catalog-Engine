@@ -14,9 +14,9 @@ from pathlib import Path
 
 import structlog
 
-from tasks.celery_app import celery_app
+from modules.catalogue.tasks.celery_app import celery_app
 from config import get_settings
-from tasks.pipeline import run_core_pipeline
+from modules.catalogue.tasks.pipeline import run_core_pipeline
 
 logger = structlog.get_logger(__name__)
 settings = get_settings()
@@ -55,8 +55,8 @@ def _update_product(product_id: str, **kwargs):
 def _load_data(product_id: str):
     from sqlalchemy import create_engine as _ce
     from sqlalchemy.orm import Session
-    from models.product import Product
-    from models.company import Company
+    from modules.catalogue.models.product import Product
+    from modules.catalogue.models.company import Company
     db_url = settings.DATABASE_URL
     sync_url = db_url.replace("sqlite+aiosqlite", "sqlite").replace("postgresql+asyncpg", "postgresql+psycopg2")
     sync_engine = _ce(sync_url)
@@ -73,7 +73,7 @@ def _load_data(product_id: str):
 def _load_job(job_id: str):
     from sqlalchemy import create_engine as _ce
     from sqlalchemy.orm import Session
-    from models.generation_job import GenerationJob
+    from modules.catalogue.models.generation_job import GenerationJob
     db_url = settings.DATABASE_URL
     sync_url = db_url.replace("sqlite+aiosqlite", "sqlite").replace("postgresql+asyncpg", "postgresql+psycopg2")
     sync_engine = _ce(sync_url)

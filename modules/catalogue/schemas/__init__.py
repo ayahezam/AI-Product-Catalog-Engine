@@ -2,9 +2,9 @@
 ExportConnect — Pydantic v2 schemas package.
 """
 
-from schemas.company import CompanyCreate, CompanyRead, CompanyUpdate
-from schemas.product import ProductCreate, ProductRead, ProductUpdate
-from schemas.generation import GenerationJobRead, GenerationRequest, ValidateRequest
+from modules.catalogue.schemas.company import CompanyCreate, CompanyRead, CompanyUpdate
+from modules.catalogue.schemas.product import ProductCreate, ProductRead, ProductUpdate
+from modules.catalogue.schemas.generation import GenerationJobRead, GenerationRequest, ValidateRequest
 
 __all__ = [
     "CompanyCreate", "CompanyRead", "CompanyUpdate",
