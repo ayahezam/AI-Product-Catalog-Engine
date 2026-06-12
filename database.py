@@ -62,12 +62,14 @@ async def init_db() -> None:
         from models.product import Product          # noqa: F401
         from models.generation_job import GenerationJob  # noqa: F401
         from models.product_version import ProductVersion # noqa: F401
+        from core.auth.models import User # noqa: F401
     except ImportError:
         # Fallback for core models or if sys.path is not adjusted
         from modules.catalogue.models.company import Company          # noqa: F401
         from modules.catalogue.models.product import Product          # noqa: F401
         from modules.catalogue.models.generation_job import GenerationJob  # noqa: F401
         from modules.catalogue.models.product_version import ProductVersion # noqa: F401
+        from core.auth.models import User # noqa: F401
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

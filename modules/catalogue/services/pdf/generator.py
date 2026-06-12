@@ -4,6 +4,7 @@ Renders HTML templates and converts to professional A4 PDF documents.
 """
 
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,21 @@ class PDFGenerationError(Exception):
     pass
 
 
+def strip_compliance_note(text: Any) -> Any:
+    if not isinstance(text, str) or not text:
+        return text
+    # Remove the full compliance warning
+    pattern = r'[⚠️⚠]?\s*COMPLIANCE NOTE:.*?publication\.?'
+    cleaned = re.sub(pattern, '', text, flags=re.IGNORECASE | re.DOTALL)
+    
+    # Also strip the leftover leak phrase if it was partially removed before
+    LEAK_PHRASE = ". Manual review by a compliance expert is required before publication"
+    cleaned = cleaned.replace(LEAK_PHRASE, "").replace("  ", " ").strip()
+    return cleaned
+
+def _clean_data_dict(data: dict) -> dict:
+    return {k: strip_compliance_note(v) if isinstance(v, str) else v for k, v in data.items()}
+
 def _read_css() -> str:
     """Read the catalogue CSS file."""
     return _CSS_PATH.read_text(encoding="utf-8")
@@ -58,8 +74,9 @@ def _read_css() -> str:
 
 def _render_template(template_name: str, data: dict[str, Any]) -> str:
     """Render a Jinja2 template with the given data."""
+    cleaned_data = _clean_data_dict(data)
     template = _jinja_env.get_template(template_name)
-    return template.render(**data)
+    return template.render(**cleaned_data)
 
 
 async def generate_product_sheet_pdf(assembled_data: dict) -> bytes:
@@ -168,11 +185,11 @@ async def generate_full_catalogue_pdf(
         vision_html = _render_template("vision.html", common_data)
         sections_html.append(vision_html)
 
-        # 4. Certifications overview
-        certifications = common_data.get("certifications", [])
-        if certifications and len(certifications) > 0:
-            certs_html = _render_template("certifications.html", common_data)
-            sections_html.append(certs_html)
+        # 4. Certifications overview is now inline in product sheet.
+        # certifications = common_data.get("certifications", [])
+        # if certifications and len(certifications) > 0:
+        #     certs_html = _render_template("certifications.html", common_data)
+        #     sections_html.append(certs_html)
 
         # 5. Product sheets (one per product)
         for product_data in products_data:
@@ -186,6 +203,10 @@ async def generate_full_catalogue_pdf(
         # 7. Commercial conditions
         commercial_html = _render_template("commercial_conditions.html", common_data)
         sections_html.append(commercial_html)
+
+        # 7.5 Compliance Alerts
+        alerts_html = _render_template("compliance_alerts.html", common_data)
+        sections_html.append(alerts_html)
 
         # 8. Contact & RFQ
         contact_html = _render_template("contact_rfq.html", common_data)

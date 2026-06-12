@@ -1,25 +1,84 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap');
 
+/* ── Global spacing scale ── */
+:root {
+  --space-xs:  0.35rem;  /* between a label and its value */
+  --space-sm:  0.75rem;  /* between rows in a table/list */
+  --space-md:  1.4rem;   /* between sub-sections */
+  --space-lg:  2.2rem;   /* between major numbered sections */
+  --space-xl:  3rem;     /* top of page before first section */
+}
+
+
 @page {
   size: A4;
-  margin: 0;
+  margin: 18mm 20mm 18mm 20mm;
+  @bottom-center {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', sans-serif;
+    font-size: 7.5pt;
+    color: #9ca3af;
+    padding-bottom: 6mm;
+  }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: 9.5pt;
-  color: #1c1c2e;
+  font-size: 10pt;
+  color: #1a1a2e;
   background: #fff;
+  line-height: 1.65;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-/* ═══════════════════════════════════════════
-   SHARED UTILITIES
-═══════════════════════════════════════════ */
-.page { page-break-after: always; width: 210mm; min-height: 297mm; position: relative; }
+body, .page-wrapper {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-content {
+  flex: 1; /* This makes content area grow to fill remaining height */
+}
+
+.page-footer {
+  margin-top: auto; /* Pins footer to bottom always */
+}
+
+.sections-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0;
+}
+
+.section-block {
+  flex: 1;
+  min-height: 0;
+}
+
+.fill-block {
+  margin-top: auto;
+  padding-top: 2rem;
+  text-align: center;
+  opacity: 0.35;
+}
+.fill-divider {
+  height: 1px;
+  background: currentColor;
+  margin-bottom: 1rem;
+}
+.fill-note {
+  font-size: 9pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ── Shared Utilities ── */
+.page { page-break-after: always; position: relative; display: flex; flex-direction: column; min-height: 261mm; } /* Adjusted for new margins */
 .page:last-child { page-break-after: auto; }
 
 .gold { color: #B8952A; }
@@ -40,10 +99,65 @@ body {
 .footer-left { display: table-cell; }
 .footer-right { display: table-cell; text-align: right; }
 
+/* Remove explicit footers in favor of @page where possible, or hide them */
+.page-footer { display: none; }
+
+/* ── New Spacing & Typography Utilities ── */
+.section-title {
+  font-size: 8pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-sm);
+  margin-top: var(--space-lg);
+  color: #0D2545;
+}
+
+.kv-row {
+  display: flex;
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 1rem;
+  line-height: 1.5;
+}
+.kv-label {
+  width: 38%;
+  color: #888;
+  font-size: 9pt;
+  padding-top: 1px;
+}
+.kv-value {
+  flex: 1;
+  font-size: 10pt;
+  font-weight: 600;
+  color: #1c1c2e;
+}
+
+p, .body-text {
+  margin-bottom: var(--space-md);
+  line-height: 1.7;
+  font-size: 10pt;
+}
+
+.bullet-item {
+  padding: var(--space-sm) 0;
+  padding-left: 1.2rem;
+  border-left: 2px solid transparent;
+  line-height: 1.6;
+  margin-bottom: var(--space-xs);
+}
+
+blockquote {
+  padding: 1.2rem 1.5rem;
+  margin: var(--space-md) 0;
+  line-height: 1.75;
+  border-left: 3px solid #B8952A;
+  background: #f9f7f2;
+}
+
 .section-rule {
   border: none;
   border-top: 1px solid #eaecf4;
-  margin: 14px 0;
+  margin: var(--space-md) 0;
 }
 .gold-rule {
   border: none;
@@ -69,9 +183,10 @@ body {
 
 .cover-body {
   margin-left: 8mm;
-  padding: 28mm 16mm 20mm 20mm;
-  min-height: 297mm;
-  position: relative;
+  padding: 10mm 0 0 0; /* Adjust for new @page margins */
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .cover-eyebrow {
@@ -142,6 +257,15 @@ body {
   line-height: 1.3;
 }
 
+.cover-meta-unified {
+  margin-top: auto;
+  display: table;
+  width: 100%;
+  border-top: 0.5px solid rgba(255,255,255,0.15);
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-md);
+}
+
 .cover-score-bar {
   position: absolute;
   bottom: 20mm;
@@ -151,10 +275,11 @@ body {
 
 .score-label {
   font-size: 6.5pt;
-  letter-spacing: 2px;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   color: rgba(255,255,255,0.4);
   margin-bottom: 6px;
+  font-weight: 500;
 }
 
 .score-track {
@@ -200,8 +325,7 @@ body {
    PAGE HEADER (shared)
 ═══════════════════════════════════════════ */
 .page-header {
-  padding: 7mm 18mm 0 18mm;
-  margin-bottom: 6mm;
+  margin-bottom: var(--space-sm);
 }
 
 .header-strip {
@@ -240,7 +364,7 @@ body {
 /* ═══════════════════════════════════════════
    PAGE BODY
 ═══════════════════════════════════════════ */
-.page-body { padding: 0 18mm 16mm 18mm; }
+.page-body { flex: 1; display: flex; flex-direction: column; }
 
 /* ═══════════════════════════════════════════
    PAGE 2 — COMPANY PROFILE
@@ -298,6 +422,29 @@ body {
   padding-left: 28px;
 }
 
+.key-facts-sidebar {
+  background: #fafbfd;
+  border-left: 3px solid #B8952A;
+  padding: 16px;
+  font-size: 8.5pt;
+}
+.key-facts-sidebar ul {
+  list-style: none;
+  margin-top: 10px;
+}
+.key-facts-sidebar li {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.key-facts-sidebar li::before {
+  content: "•";
+  color: #B8952A;
+  font-size: 14pt;
+  line-height: 1;
+}
+
 /* ═══════════════════════════════════════════
    PAGE 3 — ESG / VISION
 ═══════════════════════════════════════════ */
@@ -331,6 +478,27 @@ body {
   line-height: 1.5;
 }
 
+.compliance-warning-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #f59e0b;
+  padding: 10px 14px;
+  margin-top: 16px;
+  font-size: 8.5pt;
+}
+.warning-icon {
+  font-size: 12pt;
+  line-height: 1;
+  margin-top: 2px;
+}
+.warning-text {
+  line-height: 1.5;
+  color: #78350f;
+}
+
 .subsection-title {
   font-size: 8pt;
   font-weight: 600;
@@ -350,6 +518,11 @@ body {
   vertical-align: top;
   width: 25%;
 }
+
+.pillar-environmental { border-top: 3px solid #10b981; }
+.pillar-social { border-top: 3px solid #3b82f6; }
+.pillar-supply { border-top: 3px solid #f59e0b; }
+.pillar-traceability { border-top: 3px solid #14b8a6; }
 
 .pillar-icon {
   width: 28px;
@@ -490,6 +663,59 @@ body {
 }
 .chip-content { font-size: 8pt; color: #444; line-height: 1.5; }
 
+.regulatory-section,
+.compliance-section,
+[class*="compliance"] {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.compliance-chips-row {
+  page-break-before: avoid;
+  break-before: avoid;
+}
+
+.numbered-title {
+  page-break-after: avoid;
+  break-after: avoid;
+  orphans: 4;
+  widows: 4;
+}
+
+.cert-chip-iso { background: #d97706; color: #fff; }
+.cert-chip-free { background: #059669; color: #fff; }
+.cert-chip-other { background: #1e3a5f; color: #fff; }
+
+.cert-inline-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 8.5pt;
+}
+.cert-inline-table tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+.cert-name-cell {
+  width: 28%;
+  padding: 5px 8px 5px 0;
+  vertical-align: top;
+}
+.cert-chip-small {
+  background: #1e3a5f;
+  color: #ffffff;
+  padding: 2px 8px;
+  font-size: 7.5pt;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+  display: inline-block;
+}
+.cert-desc-cell {
+  padding: 5px 0;
+  color: #374151;
+  line-height: 1.5;
+  vertical-align: top;
+}
+
 .product-image-container {
   margin-top: 20px;
   text-align: center;
@@ -560,6 +786,44 @@ body {
 }
 .why-arrow { display: table-cell; color: #B8952A; width: 14px; font-size: 9pt; vertical-align: top; }
 .why-text { display: table-cell; font-size: 8.5pt; line-height: 1.6; color: #444; }
+
+.export-flow-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  background: #fafbfd;
+  padding: 16px;
+  border: 1px solid #eaecf4;
+}
+.export-flow-step {
+  text-align: center;
+  flex: 1;
+}
+.export-flow-step-icon {
+  width: 32px;
+  height: 32px;
+  background: #0D2545;
+  color: #B8952A;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+.export-flow-step-text {
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: #0D2545;
+  text-transform: uppercase;
+}
+.export-flow-arrow {
+  flex: 0 0 20px;
+  text-align: center;
+  color: #B8952A;
+  font-size: 14pt;
+}
 
 /* ═══════════════════════════════════════════
    PAGE 6 — CERTIFICATIONS
@@ -725,6 +989,44 @@ body {
   font-weight: 600;
   padding: 6px 18px;
 }
+
+.next-steps-container {
+  margin-top: 24px;
+  padding: 16px 20px;
+  border-left: 3px solid #B8952A;
+  background: #fafbfd;
+}
+.next-steps-title {
+  font-size: 9pt;
+  font-weight: 600;
+  color: #0D2545;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.next-step-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.next-step-num {
+  background: #B8952A;
+  color: #fff;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8pt;
+  font-weight: bold;
+}
+.next-step-text {
+  font-size: 8.5pt;
+  color: #333;
+}
+
 
 .doc-footer-final {
   margin-top: 20px;

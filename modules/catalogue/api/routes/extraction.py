@@ -15,6 +15,8 @@ from pydantic import BaseModel
 
 from api.dependencies import get_app_settings
 from config import Settings
+from core.auth.models import User
+from core.auth.deps import get_current_user
 
 logger = structlog.get_logger(__name__)
 
@@ -43,6 +45,7 @@ class ExtractionResponse(BaseModel):
 async def extract_product_data(
     product_photos: list[UploadFile] = File(default=[]),
     settings: Settings = Depends(get_app_settings),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Accept product photos, run the full extraction pipeline:

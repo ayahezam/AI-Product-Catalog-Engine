@@ -1,6 +1,12 @@
-<div class="page product-sheet">
-  <div class="product-header-strip">{{ company_name | upper }} &nbsp;·&nbsp; Product Sheet &nbsp;·&nbsp; {{ product_name_en | default(product_name_fr) | upper }}</div>
-  <div class="product-title-block">
+<div class="page product-sheet page-wrapper">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left"><div class="header-section-name">Product Sheet</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ company_name | upper }}</div></div>
+    </div>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="product-title-block" style="padding-top: 0; margin-top: -6mm;">
     <div class="main-product-name">{{ product_name_en | default(product_name_fr) }}</div>
     <div class="product-meta">{{ brand | default(company_name) | upper }} &nbsp;·&nbsp; SKU: {{ product_sku | default('PENDING') }} {% if hs_code %}&nbsp;·&nbsp; HS: {{ hs_code }}{% endif %}</div>
   </div>
@@ -13,67 +19,131 @@
     </div>
     {% endif %}
 
-    <div class="section-heading">
-      <span class="section-heading-num">1.</span>
-      <span class="section-heading-text">Executive Summary</span>
+    {% if compliance_note or esg_needs_review %}
+    <div class="compliance-warning-box" style="margin-bottom: 16px; margin-top: 0;">
+      <span class="warning-icon">⚠</span>
+      <div class="warning-text">
+        <strong>HUMAN REVIEW REQUIRED</strong><br/>
+        This product sheet was generated with AI assistance. Review by a compliance expert is required before commercial publication.
+      </div>
     </div>
-    <p class="exec-text">{{ commercial_description_en | default(description_en) | default('A high-quality product designed for international markets.') }}</p>
-    
-    {% if buyer_benefits_en %}
-    {% for benefit in buyer_benefits_en[:3] %}
-    <div class="benefit-row">
-      <span class="benefit-arrow">&#8594;</span>
-      <span class="benefit-text">{{ benefit }}</span>
-    </div>
-    {% endfor %}
     {% endif %}
 
-    <hr class="section-rule"/>
-    
-    <div class="section-heading">
-      <span class="section-heading-num">2.</span>
-      <span class="section-heading-text">Product Specifications</span>
-    </div>
-    {% if quality_norms %}
-    <div class="quality-tag">{{ quality_norms | upper }}</div>
-    {% endif %}
-    <table class="specs-table">
-      {% if not (composition | is_empty) %}<tr><td>Composition</td><td>{{ composition }}</td></tr>{% endif %}
-      {% if not (net_weight | is_empty) %}<tr><td>Net Weight</td><td>{{ net_weight }}</td></tr>{% endif %}
-      {% if not (dimensions | is_empty) %}<tr><td>Dimensions</td><td>{{ dimensions }}</td></tr>{% endif %}
-      {% if not (shelf_life | is_empty) %}<tr><td>Shelf Life</td><td>{{ shelf_life }}</td></tr>{% endif %}
-      {% if not (storage_conditions | is_empty) %}<tr><td>Storage</td><td>{{ storage_conditions }}</td></tr>{% endif %}
-      {% if not (tests_performed | is_empty) %}<tr><td>Tests Performed</td><td>{{ tests_performed }}</td></tr>{% endif %}
-      {% if not (applicable_norms | is_empty) %}<tr><td>Applicable Norms</td><td>{{ applicable_norms }}</td></tr>{% endif %}
-    </table>
+    <div class="sections-container">
+      <div class="section-block">
+        <div class="section-heading" style="margin-top: 0;">
+          <span class="section-heading-num">1.</span>
+          <span class="section-heading-text">Executive Summary</span>
+        </div>
+        <p class="exec-text body-text">{{ commercial_description_en | default(description_en) | default('A high-quality product designed for international markets.') }}</p>
+        
+        {% if buyer_benefits_en %}
+        {% for benefit in buyer_benefits_en[:3] %}
+        <div class="bullet-item">
+          <span class="benefit-arrow">&#8594;</span>
+          <span class="benefit-text">{{ benefit }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
 
-    <hr class="section-rule"/>
-    
-    <div class="section-heading">
-      <span class="section-heading-num">3.</span>
-      <span class="section-heading-text">Regulatory Compliance</span>
-    </div>
-    <table class="compliance-chips">
-      <tr>
-        {% if target_markets %}
-          {% for market in target_markets %}
-          <td class="compliance-chip">
-            <div class="chip-market-title">{{ market }}</div>
-            <div class="chip-content">
-              {% if 'EU' in market or 'Europe' in market %}{{ regulatory_compliance_eu | default('Compliant with EU Regulation 1169/2011.') }}
-              {% elif 'US' in market or 'America' in market %}{{ regulatory_compliance_usa | default('FDA Facility Registered. Compliant with US food import requirements.') }}
-              {% else %}{{ regulatory_compliance_other | default('Meets regulatory requirements for ' ~ market ~ ' markets.') }}
+      <div class="section-block">
+        <hr class="section-rule" style="margin-top: 0;"/>
+        <div class="section-heading" style="margin-top: 0;">
+          <span class="section-heading-num">2.</span>
+          <span class="section-heading-text">Product Specifications</span>
+        </div>
+        {% if quality_norms %}
+        <div class="quality-tag">{{ quality_norms | upper }}</div>
+        {% endif %}
+        <div class="specs-table-wrapper" style="margin-bottom: 16px;">
+          {% if not (composition | is_empty) %}<div class="kv-row"><div class="kv-label">Composition</div><div class="kv-value">{{ composition }}</div></div>{% endif %}
+          {% if not (net_weight | is_empty) %}<div class="kv-row"><div class="kv-label">Net Weight</div><div class="kv-value">{{ net_weight }}</div></div>{% endif %}
+          {% if not (dimensions | is_empty) %}<div class="kv-row"><div class="kv-label">Dimensions</div><div class="kv-value">{{ dimensions }}</div></div>{% endif %}
+          {% if not (shelf_life | is_empty) %}<div class="kv-row"><div class="kv-label">Shelf Life</div><div class="kv-value">{{ shelf_life }}</div></div>{% endif %}
+          {% if not (storage_conditions | is_empty) %}<div class="kv-row"><div class="kv-label">Storage</div><div class="kv-value">{{ storage_conditions }}</div></div>{% endif %}
+          {% if not (tests_performed | is_empty) %}<div class="kv-row"><div class="kv-label">Tests Performed</div><div class="kv-value">{{ tests_performed }}</div></div>{% endif %}
+          {% if not (applicable_norms | is_empty) %}<div class="kv-row"><div class="kv-label">Applicable Norms</div><div class="kv-value">{{ applicable_norms }}</div></div>{% endif %}
+        </div>
+      </div>
+
+      <div class="section-block">
+        <hr class="section-rule" style="margin-top: 0;"/>
+        <div style="page-break-inside: avoid; break-inside: avoid;">
+          <div class="section-heading numbered-title" style="margin-top: 0;">
+            <span class="section-heading-num">3.</span>
+            <span class="section-heading-text">Regulatory Compliance</span>
+          </div>
+          <div class="compliance-chips-row">
+              {% if not (regulatory_compliance_eu | is_empty) or not (regulatory_compliance_gulf | is_empty) %}
+            <div class="compliance-tabs" style="display: flex; gap: 16px; margin-top: 10px;">
+              {% if not (regulatory_compliance_eu | is_empty) %}
+              <div class="tab" style="flex: 1; padding: 12px; background: #f9f9fb; border-left: 3px solid #0D2545;">
+                <strong style="display: block; font-size: 8.5pt; text-transform: uppercase; color: #0D2545; margin-bottom: 4px;">EU Market</strong>
+                <div style="font-size: 9pt; color: #444;">{{ regulatory_compliance_eu }}</div>
+              </div>
+              {% endif %}
+              {% if not (regulatory_compliance_gulf | is_empty) %}
+              <div class="tab" style="flex: 1; padding: 12px; background: #f9f9fb; border-left: 3px solid #B8952A;">
+                <strong style="display: block; font-size: 8.5pt; text-transform: uppercase; color: #B8952A; margin-bottom: 4px;">GULF Market</strong>
+                <div style="font-size: 9pt; color: #444;">{{ regulatory_compliance_gulf }}</div>
+              </div>
               {% endif %}
             </div>
-          </td>
-          {% endfor %}
-        {% else %}
-          <td class="compliance-chip">
-            <div class="chip-market-title">International</div>
-            <div class="chip-content">Suitable for global distribution.</div>
-          </td>
+          {% else %}
+            <div class="compliance-pending" style="margin-top: 10px; padding: 12px; background: #fdfdfd; border: 1px dashed #ccc; font-size: 9pt; color: #666; font-style: italic;">
+              Compliance review pending — not yet verified
+            </div>
+          {% endif %}
+          </div>
+        </div>
+
+        {% if certifications and certifications | length > 0 %}
+        <div class="cert-inline-block"
+             style="page-break-inside: avoid; break-inside: avoid;
+                    margin-top: 16px;">
+          <div class="section-heading numbered-title">
+            <span class="section-heading-num">4.</span>
+            <span class="section-heading-text">CERTIFICATIONS &amp; CLAIMS</span>
+          </div>
+          <table class="cert-inline-table">
+            {% for cert in certifications %}
+            {% set cert_name = cert.name if cert is mapping else cert %}
+            {% set chip_class = 'cert-chip-iso' if 'ISO' in cert_name or 'HACCP' in cert_name else ('cert-chip-free' if 'FREE' in cert_name | upper or 'GLUTEN' in cert_name | upper or 'ORGANIC' in cert_name | upper else 'cert-chip-other') %}
+            <tr>
+              <td class="cert-name-cell">
+                <span class="cert-chip-small {{ chip_class }}">{{ cert_name }}</span>
+              </td>
+              <td class="cert-desc-cell">
+                {% if 'ISO 22000' in cert_name %}
+                  Food safety management system — hazard control
+                  throughout the production and supply chain.
+                {% elif 'HACCP' in cert_name %}
+                  Systematic preventive food safety approach covering
+                  biological, chemical, and physical hazards.
+                {% elif 'ISO 9001' in cert_name %}
+                  Quality management standard for consistent product
+                  quality and continuous improvement.
+                {% elif 'HALAL' in cert_name or 'Halal' in cert_name %}
+                  Certified compliant with Islamic dietary law —
+                  required for Gulf and MENA market access.
+                {% elif 'Ecocert' in cert_name or 'ECOCERT' in cert_name %}
+                  EU organic certification verifying compliance with
+                  EU Regulation 848/2018 on organic production.
+                {% elif 'GLUTEN' in cert_name | upper %}
+                  Verified free from gluten — suitable for celiac
+                  and gluten-intolerant consumers in all markets.
+                {% else %}
+                  Internationally recognized certification supporting
+                  buyer confidence and market access.
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
         {% endif %}
-      </tr>
-    </table>
+      </div>
+    </div>
   </div>
 </div>

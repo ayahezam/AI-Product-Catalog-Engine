@@ -17,6 +17,8 @@ aiofiles
 httpx
 structlog
 slowapi
+passlib[bcrypt]
+python-jose[cryptography]
 
 # --- Database (Catalogue module) ---------------------------------------------
 sqlalchemy[asyncio]>=2.0

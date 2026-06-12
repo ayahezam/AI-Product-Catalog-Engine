@@ -122,11 +122,13 @@ from modules.catalogue.api.routes.health import router as health_router
 from modules.catalogue.api.routes.extraction import router as extraction_router
 from modules.nlp.api.routes import router as nlp_router
 from modules.vision.api.routes import router as vision_router
+from core.auth.routes import router as auth_router
 
 app.include_router(generation_router, prefix="/api/v1/catalogue", tags=["Catalogue"])
 app.include_router(patch_router,      prefix="/api/v1/catalogue", tags=["Catalogue"])
 app.include_router(products_router,   prefix="/api/v1/catalogue", tags=["Catalogue"])
 app.include_router(health_router,     prefix="/api/v1",           tags=["Health"])
+app.include_router(auth_router,       prefix="/api/v1/auth",      tags=["Auth"])
 app.include_router(extraction_router, prefix="/api/v1/catalogue", tags=["Catalogue"])
 app.include_router(nlp_router,        prefix="/api/v1/nlp",       tags=["NLP"])
 app.include_router(vision_router,     prefix="/api/v1/vision",    tags=["Vision"])

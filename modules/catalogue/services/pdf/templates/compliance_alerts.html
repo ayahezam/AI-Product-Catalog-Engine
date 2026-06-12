@@ -1,0 +1,37 @@
+<div class="page compliance-alerts-page page-wrapper">
+  <div class="page-header">
+    <div class="header-strip">
+      <div class="header-strip-left"><div class="header-section-name">Compliance Alerts</div></div>
+      <div class="header-strip-right"><div class="header-company-name">{{ company_name | upper }}</div></div>
+    </div>
+    <div class="header-gold-accent"></div>
+  </div>
+  <div class="page-body">
+    <div style="margin-top: auto; padding: 1rem 1.2rem;">
+      {% set alerts = compliance_notes | default(compliance_blocking_issues) %}
+      {% if alerts %}
+      <div class="compliance-warning-box" style="margin-bottom: 24px; margin-top: 0;">
+        <span class="warning-icon">⚠</span>
+        <div class="warning-text">
+          <strong>MANUAL REVIEW REQUIRED</strong><br/>
+          The following compliance and regulatory issues were detected during the AI generation of this catalogue. These items must be resolved by a qualified export compliance officer prior to publication.
+        </div>
+      </div>
+      
+      <div class="compliance-section-title">Detected Issues</div>
+      {% for issue in alerts %}
+      <div class="alert-row" style="padding: 12px 14px; margin-bottom: 10px;">
+        <span class="alert-icon-cell">&#9651;</span>
+        <span class="alert-text-cell">{{ issue }}</span>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div style="padding: 40px; text-align: center; color: #6b7280;">
+        <div style="font-size: 24pt; margin-bottom: 12px;">✓</div>
+        <div style="font-size: 10pt; font-weight: 500; color: #374151;">No blocking compliance issues detected.</div>
+        <div style="font-size: 8.5pt;">This document is ready for standard review.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
