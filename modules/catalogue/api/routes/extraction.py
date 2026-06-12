@@ -88,13 +88,13 @@ def run_extraction_pipeline(
     Synchronous extraction pipeline: OCR → clean → regex → rules → AI → merge → validate.
     """
     import uuid
-    from services.extraction.ocr import OCRPipeline
-    from services.extraction.text_cleaner import clean_text
-    from services.extraction.regex_extractor import extract_regex_fields
-    from services.extraction.rule_mapper import extract_rule_fields
-    from services.extraction.ai_structurer import extract_ai_fields
-    from services.extraction.merger import merge_results
-    from services.extraction.validator import validate_and_score
+    from modules.catalogue.services.extraction.ocr import OCRPipeline
+    from modules.catalogue.services.extraction.text_cleaner import clean_text
+    from modules.catalogue.services.extraction.regex_extractor import extract_regex_fields
+    from modules.catalogue.services.extraction.rule_mapper import extract_rule_fields
+    from modules.catalogue.services.extraction.ai_structurer import extract_ai_fields
+    from modules.catalogue.services.extraction.merger import merge_results
+    from modules.catalogue.services.extraction.validator import validate_and_score
 
     pipeline = OCRPipeline(max_retries=1, enable_preprocessing=False, fast_mode=True)
 
