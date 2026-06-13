@@ -259,17 +259,20 @@ async def run_core_pipeline(job_id: str, product_id: str,
             # but usually we are at root.
             return None
 
-        # Encode Product Photo to Base64
-        photo_base64 = None
-        p_photo = _get_abs_path(primary_photo)
-        if p_photo:
-            try:
-                mime_type, _ = mimetypes.guess_type(str(p_photo))
-                with open(p_photo, "rb") as f:
-                    encoded_string = base64.b64encode(f.read()).decode("utf-8")
-                    photo_base64 = f"data:{mime_type or 'image/jpeg'};base64,{encoded_string}"
-            except Exception as e:
-                logger.error("photo_base64_conversion_failed", path=str(p_photo), error=str(e))
+        # Encode All Product Photos to Base64
+        product_photos_base64 = []
+        for photo_path in photo_paths:
+            p_photo = _get_abs_path(photo_path)
+            if p_photo:
+                try:
+                    mime_type, _ = mimetypes.guess_type(str(p_photo))
+                    with open(p_photo, "rb") as f:
+                        encoded_string = base64.b64encode(f.read()).decode("utf-8")
+                        product_photos_base64.append(f"data:{mime_type or 'image/jpeg'};base64,{encoded_string}")
+                except Exception as e:
+                    logger.error("photo_base64_conversion_failed", path=str(p_photo), error=str(e))
+        
+        photo_base64 = product_photos_base64[0] if product_photos_base64 else None
 
         # Encode Company Logo to Base64
         company_logo_path = company_dict.get("logo_path")
@@ -286,6 +289,8 @@ async def run_core_pipeline(job_id: str, product_id: str,
 
         assembled_data["product_photo_path"] = str(Path(primary_photo).as_posix()) if primary_photo else None
         assembled_data["product_photo_base64"] = photo_base64
+        assembled_data["product_image_base64"] = photo_base64
+        assembled_data["product_photos_base64"] = product_photos_base64
         assembled_data["company_logo_base64"] = company_logo_base64
         assembled_data["photo_is_ai_generated"] = photo_is_ai_generated
         assembled_data["photo_is_placeholder"] = photo_is_placeholder

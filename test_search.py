@@ -2,7 +2,7 @@ import chromadb
 import json
 
 client = chromadb.PersistentClient(path="./chroma_db")
-collection = client.get_collection("knowledge_base")
+collection = client.get_collection("export_knowledge")
 
 results = collection.get()
 print(f"Total count in DB: {len(results['ids'])}")

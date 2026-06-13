@@ -6,10 +6,15 @@
   </div>
   <div class="page-body" style="padding-top: 0;">
     
-    {% set img = product_image_base64 | default('') %}
-    {% if img and img | length > 100 %}
-    <div class="product-image-container">
-      <img src="data:image/jpeg;base64,{{ img }}" />
+    {% set imgs = product_photos_base64 | default([]) %}
+    {% if not imgs and product_image_base64 %}
+       {% set imgs = [product_image_base64] %}
+    {% endif %}
+    {% if imgs | length > 0 %}
+    <div class="product-image-container" style="display: flex; gap: 15px; margin-top: 15px; justify-content: center; flex-wrap: wrap;">
+      {% for img in imgs %}
+      <img src="{{ img }}" style="max-height: 200px; max-width: 100%; object-fit: contain; border-radius: 4px;" />
+      {% endfor %}
     </div>
     {% endif %}
 
@@ -41,7 +46,9 @@
       {% if not (composition | is_empty) %}<tr><td>Composition</td><td>{{ composition }}</td></tr>{% endif %}
       {% if not (net_weight | is_empty) %}<tr><td>Net Weight</td><td>{{ net_weight }}</td></tr>{% endif %}
       {% if not (dimensions | is_empty) %}<tr><td>Dimensions</td><td>{{ dimensions }}</td></tr>{% endif %}
+      {% if not (tolerances | is_empty) %}<tr><td>Tolerances</td><td>{{ tolerances }}</td></tr>{% endif %}
       {% if not (shelf_life | is_empty) %}<tr><td>Shelf Life</td><td>{{ shelf_life }}</td></tr>{% endif %}
+      {% if not (expiry_date | is_empty) %}<tr><td>Expiry / Best Before</td><td>{{ expiry_date }}</td></tr>{% endif %}
       {% if not (storage_conditions | is_empty) %}<tr><td>Storage</td><td>{{ storage_conditions }}</td></tr>{% endif %}
       {% if not (tests_performed | is_empty) %}<tr><td>Tests Performed</td><td>{{ tests_performed }}</td></tr>{% endif %}
       {% if not (applicable_norms | is_empty) %}<tr><td>Applicable Norms</td><td>{{ applicable_norms }}</td></tr>{% endif %}
@@ -49,32 +56,38 @@
 
     <hr class="section-rule"/>
     
+    {% set has_compliance = regulatory_compliance_eu or regulatory_compliance_usa or regulatory_compliance_other %}
+    {% set compliance_chips = [] %}
+    {% if target_markets %}
+      {% for market in target_markets %}
+        {% if 'EU' in market or 'Europe' in market %}
+          {% if regulatory_compliance_eu %}{% set _ = compliance_chips.append({'market': market, 'text': regulatory_compliance_eu}) %}{% endif %}
+        {% elif 'US' in market or 'America' in market %}
+          {% if regulatory_compliance_usa %}{% set _ = compliance_chips.append({'market': market, 'text': regulatory_compliance_usa}) %}{% endif %}
+        {% else %}
+          {% if regulatory_compliance_other %}{% set _ = compliance_chips.append({'market': market, 'text': regulatory_compliance_other}) %}{% endif %}
+        {% endif %}
+      {% endfor %}
+    {% elif has_compliance %}
+      {% set _ = compliance_chips.append({'market': 'International', 'text': regulatory_compliance_eu or regulatory_compliance_usa or regulatory_compliance_other}) %}
+    {% endif %}
+    
+    {% if compliance_chips | length > 0 %}
     <div class="section-heading">
       <span class="section-heading-num">3.</span>
       <span class="section-heading-text">Regulatory Compliance</span>
     </div>
     <table class="compliance-chips">
       <tr>
-        {% if target_markets %}
-          {% for market in target_markets %}
-          <td class="compliance-chip">
-            <div class="chip-market-title">{{ market }}</div>
-            <div class="chip-content">
-              {% if 'EU' in market or 'Europe' in market %}{{ regulatory_compliance_eu | default('Compliant with EU Regulation 1169/2011.') }}
-              {% elif 'US' in market or 'America' in market %}{{ regulatory_compliance_usa | default('FDA Facility Registered. Compliant with US food import requirements.') }}
-              {% else %}{{ regulatory_compliance_other | default('Meets regulatory requirements for ' ~ market ~ ' markets.') }}
-              {% endif %}
-            </div>
-          </td>
-          {% endfor %}
-        {% else %}
-          <td class="compliance-chip">
-            <div class="chip-market-title">International</div>
-            <div class="chip-content">Suitable for global distribution.</div>
-          </td>
-        {% endif %}
+        {% for chip in compliance_chips %}
+        <td class="compliance-chip">
+           <div class="chip-market-title">{{ chip.market }}</div>
+           <div class="chip-content">{{ chip.text }}</div>
+        </td>
+        {% endfor %}
       </tr>
     </table>
+    {% endif %}
   </div>
 </div>
 

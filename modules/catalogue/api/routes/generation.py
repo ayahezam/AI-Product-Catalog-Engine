@@ -69,6 +69,7 @@ async def generate_catalogue(
     tolerances: Optional[str] = Form(default=None),
     applicable_norms: Optional[str] = Form(default=None),
     shelf_life: Optional[str] = Form(default=None),
+    expiry_date: Optional[str] = Form(default=None),
     storage_conditions: Optional[str] = Form(default=None),
 
     # ── Section 4 — Quality ───────────────────────────────────────────
@@ -115,6 +116,7 @@ async def generate_catalogue(
     commercial_contact_phone: Optional[str] = Form(default=None),
     quality_contact_name: Optional[str] = Form(default=None),
     quality_contact_email: Optional[str] = Form(default=None),
+    quality_contact_phone: Optional[str] = Form(default=None),
 
     # ── Descriptions ──────────────────────────────────────────────────
     description_fr: Optional[str] = Form(default=None),
@@ -284,6 +286,7 @@ async def generate_catalogue(
         tolerances=tolerances,
         applicable_norms=applicable_norms,
         shelf_life=shelf_life,
+        expiry_date=expiry_date,
         storage_conditions=storage_conditions,
         quality_norms=quality_norms,
         regulatory_compliance_eu=regulatory_compliance_eu,
@@ -316,6 +319,7 @@ async def generate_catalogue(
         commercial_contact_phone=commercial_contact_phone,
         quality_contact_name=quality_contact_name,
         quality_contact_email=quality_contact_email,
+        quality_contact_phone=quality_contact_phone,
         photo_paths=photo_paths,
         target_markets=target_markets_list,
         target_languages=target_languages_list,

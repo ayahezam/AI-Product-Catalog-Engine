@@ -181,8 +181,9 @@
                     <p class="text-sm text-gray-500 mb-4">Upload product label photos for AI-powered data extraction. The system will read labels, extract fields, and pre-fill your product form.</p>
                     <div id="extractPhotoDropZone" class="drag-area border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-brand-blue transition" onclick="document.getElementById('extractPhotoInput').click()">
                         <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <p class="text-sm text-gray-500">Drop product label photos here or <span class="text-brand-blue font-medium">click to browse</span></p>
-                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WebP — max 10 files</p>
+                        <p class="text-sm text-gray-500">Drop product photos here or <span class="text-brand-blue font-medium">click to browse</span></p>
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, WebP — up to 5 photos</p>
+                        <p id="photoCountBadge" class="hidden mt-2 text-xs font-semibold text-brand-blue bg-brand-blue/10 px-3 py-1 rounded-full inline-block"></p>
                     </div>
                     <input type="file" id="extractPhotoInput" accept=".jpg,.jpeg,.png,.webp" multiple class="hidden" onchange="previewExtractPhotos(this)">
                     <div id="extractPhotoPreview" class="flex flex-wrap gap-3 mt-4"></div>
@@ -656,20 +657,58 @@
         }
 
         // ── Extract Tab Photo Preview ─────────────────────────────────────
+        // Maintain a persistent file list so adding files accumulates
+        let _allPhotoFiles = [];
+
         function previewExtractPhotos(input) {
+            // Merge new files with existing, deduplicate by name+size, cap at 5
+            const newFiles = Array.from(input.files);
+            newFiles.forEach(f => {
+                if (_allPhotoFiles.length < 5 && !_allPhotoFiles.some(e => e.name === f.name && e.size === f.size)) {
+                    _allPhotoFiles.push(f);
+                }
+            });
+
+            // Rebuild the input's FileList from our accumulated list
+            const dt = new DataTransfer();
+            _allPhotoFiles.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+
+            // Update count badge
+            const badge = document.getElementById('photoCountBadge');
+            if (_allPhotoFiles.length > 0) {
+                badge.textContent = `✓ ${_allPhotoFiles.length} photo${_allPhotoFiles.length > 1 ? 's' : ''} selected`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Render thumbnails with remove buttons
             const preview = document.getElementById('extractPhotoPreview');
             preview.innerHTML = '';
-            const files = Array.from(input.files).slice(0, 10);
-            files.forEach(file => {
+            _allPhotoFiles.forEach((file, idx) => {
                 const reader = new FileReader();
                 reader.onload = e => {
                     const div = document.createElement('div');
-                    div.className = 'w-20 h-20 rounded-lg overflow-hidden border border-gray-200';
-                    div.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                    div.className = 'relative w-24 h-24 rounded-lg overflow-hidden border border-gray-200 group';
+                    div.innerHTML = `
+                        <img src="${e.target.result}" class="w-full h-full object-cover">
+                        <button type="button" onclick="removePhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs leading-5 text-center opacity-0 group-hover:opacity-100 transition-opacity">✕</button>
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-1 py-0.5 truncate">${file.name}</div>
+                    `;
                     preview.appendChild(div);
                 };
                 reader.readAsDataURL(file);
             });
+        }
+
+        function removePhoto(idx) {
+            _allPhotoFiles.splice(idx, 1);
+            const extractPhotoInputEl = document.getElementById('extractPhotoInput');
+            const dt = new DataTransfer();
+            _allPhotoFiles.forEach(f => dt.items.add(f));
+            extractPhotoInputEl.files = dt.files;
+            previewExtractPhotos({ files: new DataTransfer().files }); // re-render with no new files
         }
 
         const extractDropZone = document.getElementById('extractPhotoDropZone');
@@ -682,9 +721,9 @@
         });
         extractDropZone.addEventListener('drop', e => {
             const dt = new DataTransfer();
-            Array.from(e.dataTransfer.files).slice(0, 10).forEach(f => dt.items.add(f));
-            extractPhotoInput.files = dt.files;
-            previewExtractPhotos(extractPhotoInput);
+            Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+            // Merge dropped files into accumulated list
+            previewExtractPhotos({ files: dt.files });
         });
 
         // ── Extraction Pipeline Runner ────────────────────────────────────
@@ -979,6 +1018,14 @@
             // Attach extraction session ID if we have one
             if (extractionData?.extraction_session_id) {
                 fd.set('extraction_session_id', extractionData.extraction_session_id);
+            }
+
+            // Attach product photos from the extraction tab
+            const photoInput = document.getElementById('extractPhotoInput');
+            if (photoInput && photoInput.files.length > 0) {
+                for (let i = 0; i < photoInput.files.length; i++) {
+                    fd.append('product_photos', photoInput.files[i]);
+                }
             }
 
             // Show progress

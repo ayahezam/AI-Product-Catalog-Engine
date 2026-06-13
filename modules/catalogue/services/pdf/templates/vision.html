@@ -23,29 +23,33 @@
     <p class="esg-body">{{ company_esg_commitments }}</p>
     {% endif %}
 
-    <div class="compliance-note">&#9888;&nbsp; Compliance note: This section was generated with AI assistance. Manual review by a compliance expert is required before commercial publication.</div>
-    
+
+    {% set env_text = environmental_impact or 'Low carbon footprint manufacturing process' %}
+    {% set soc_text = social_commitments or 'Fair wages and community support programs' %}
+    {% set sup_text = raw_material_origin or 'Local sourcing and sustainable procurement' %}
+    {% set tra_text = batch_traceability or 'Full digital tracking from origin to delivery' %}
+
     <div class="subsection-title" style="margin: 16px 0 10px 0;">Key Responsibility Pillars</div>
     <table class="pillars-table">
       <tr>
         <td class="pillar-cell">
           <div class="pillar-title">Environmental</div>
-          <div class="pillar-text">{{ environmental_impact | default('Low carbon footprint manufacturing process') }}</div>
+          <div class="pillar-text">{{ env_text }}</div>
         </td>
         <td style="width: 3px;"></td>
         <td class="pillar-cell">
           <div class="pillar-title">Social</div>
-          <div class="pillar-text">{{ social_commitments | default('Fair wages and community support programs') }}</div>
+          <div class="pillar-text">{{ soc_text }}</div>
         </td>
         <td style="width: 3px;"></td>
         <td class="pillar-cell">
           <div class="pillar-title">Supply Chain</div>
-          <div class="pillar-text">{{ raw_material_origin | default('Local sourcing and sustainable procurement') }}</div>
+          <div class="pillar-text">{{ sup_text }}</div>
         </td>
         <td style="width: 3px;"></td>
         <td class="pillar-cell">
           <div class="pillar-title">Traceability</div>
-          <div class="pillar-text">{{ batch_traceability | default('Full digital tracking from origin to delivery') }}</div>
+          <div class="pillar-text">{{ tra_text }}</div>
         </td>
       </tr>
     </table>

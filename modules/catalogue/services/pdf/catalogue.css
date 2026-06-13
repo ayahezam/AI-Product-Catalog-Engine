@@ -14,7 +14,6 @@ body {
   background: #fff;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
-  height: 297mm;
   margin: 0;
   padding: 0;
   line-height: 1.8;
@@ -34,7 +33,6 @@ h2, h3, .numbered-title, .section-heading,
 }
 
 html {
-  height: 297mm;
   margin: 0;
   padding: 0;
 }
@@ -43,15 +41,12 @@ html {
    SHARED UTILITIES
 ═══════════════════════════════════════════ */
 .page { 
-  page-break-after: always; 
   width: 210mm; 
-  height: 297mm; 
   position: relative; 
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
+  page-break-inside: avoid;
+  margin-bottom: 40px;
 }
-.page:last-child { page-break-after: auto; }
 
 .gold { color: #B8952A; }
 .navy { color: #0D2545; }
@@ -272,7 +267,11 @@ html {
 /* ═══════════════════════════════════════════
    PAGE BODY
 ═══════════════════════════════════════════ */
-.page-body { padding: 14mm 18mm 18mm 18mm; }
+.page-body {
+  padding: 10mm 18mm 18mm 18mm;
+  flex: 1;
+}
+
 .page-content { padding: 14mm 18mm 18mm 18mm; }
 
 /* ═══════════════════════════════════════════
@@ -296,8 +295,8 @@ html {
 .meta-table td:first-child { color: #888; width: 38%; font-size: 8pt; }
 .meta-table td:last-child { font-weight: 500; color: #1c1c2e; }
 
-.co-section { margin-bottom: 20px; padding: 14px 16px; }
-.section-block { margin-bottom: 20px; padding: 14px 16px; }
+.co-section { margin-bottom: 10px; padding: 8px 16px; }
+.section-block { margin-bottom: 10px; padding: 8px 16px; }
 
 .co-section-head {
   display: table;
@@ -510,10 +509,11 @@ html {
 
 .specs-table { width: 100%; border-collapse: collapse; }
 .specs-table tr { border-bottom: 0.5px solid #f0f2f8; }
-.specs-table td { padding: 7px 4px; font-size: 8.5pt; vertical-align: top; line-height: 1.7; }
-.data-table td { padding: 7px 4px; line-height: 1.7; }
-.specs-table td:first-child { color: #888; width: 40%; font-size: 8pt; }
+.specs-table td { padding: 7px 4px; font-size: 8.5pt; line-height: 1.7; vertical-align: top; }
+.specs-table td:first-child { color: #888; width: 45%; font-size: 8pt; }
 .specs-table td:last-child { font-weight: 500; color: #1c1c2e; }
+
+.data-table td { padding: 7px 4px; line-height: 1.7; }
 
 .compliance-chips { display: table; width: 100%; border-collapse: separate; border-spacing: 4px; margin: -2px; }
 .compliance-chip { display: table-cell; border: 0.5px solid #dde2ef; padding: 12px 12px; vertical-align: top; width: 33.3%; }

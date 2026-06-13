@@ -53,7 +53,7 @@ def assemble_product_sheet_data(
     # ── Section 3: Technical characteristics ──────────────────────────────
     product_fields_s3 = [
         "composition", "dimensions", "net_weight", "gross_weight",
-        "tolerances", "applicable_norms", "shelf_life", "storage_conditions",
+        "tolerances", "applicable_norms", "shelf_life", "expiry_date", "storage_conditions",
     ]
     for field in product_fields_s3:
         data[field] = getattr(product, field, None)
@@ -107,7 +107,7 @@ def assemble_product_sheet_data(
     product_fields_s10 = [
         "commercial_contact_name", "commercial_contact_email",
         "commercial_contact_phone",
-        "quality_contact_name", "quality_contact_email",
+        "quality_contact_name", "quality_contact_email", "quality_contact_phone",
     ]
     for field in product_fields_s10:
         data[field] = getattr(product, field, None)
@@ -141,39 +141,40 @@ def assemble_product_sheet_data(
     )
 
     # ── AI-Generated Content & Merging ───────────────────────────────────
+    # PRIORITY: User-filled form values ALWAYS win. AI only fills blank fields.
     if ai_context:
-        # AI content takes precedence for the generated sections
-        data["commercial_description_en"] = ai_context.get("ai_commercial_description") or getattr(product, "description_en", None)
-        data["buyer_benefits_en"] = ai_context.get("ai_buyer_benefits") or getattr(product, "buyer_benefits_en", None) or []
-        data["export_arguments_en"] = ai_context.get("ai_export_arguments") or getattr(product, "export_arguments_en", None) or []
-        data["esg_statement_en"] = ai_context.get("ai_esg_statement") or getattr(product, "esg_statement_en", None)
-        data["product_name_en"] = ai_context.get("ai_product_name_en") or getattr(product, "product_name_en", None)
-        
-        # Bug 3 Fixed: Never show "0000.00". Use AI suggestion if manual HS code is missing.
-        raw_hs = getattr(product, "hs_code", None)
-        if not raw_hs or raw_hs == "0000.00":
-            ai_hs = ai_context.get("ai_hs_code_suggestion", "")
-            # Stripping explanation if present for the simple HS Code field if needed,
-            # but template might want the full suggestion. The request says:
-            # "HS Code: Suggestion or 'Not provided' (never '0000.00')"
-            data["hs_code"] = ai_hs if ai_hs and "0000.00" not in ai_hs else None
+        user_desc_en     = getattr(product, "description_en", None)
+        user_benefits_en = getattr(product, "buyer_benefits_en", None)
+        user_export_en   = getattr(product, "export_arguments_en", None)
+        user_esg_en      = getattr(product, "esg_statement_en", None)
+        user_name_en     = getattr(product, "product_name_en", None)
+        user_hs          = getattr(product, "hs_code", None)
+
+        data["commercial_description_en"] = user_desc_en or ai_context.get("ai_commercial_description") or ""
+        data["buyer_benefits_en"]         = user_benefits_en or ai_context.get("ai_buyer_benefits") or []
+        data["export_arguments_en"]       = user_export_en or ai_context.get("ai_export_arguments") or []
+        data["esg_statement_en"]          = user_esg_en or ai_context.get("ai_esg_statement") or ""
+        data["product_name_en"]           = user_name_en or ai_context.get("ai_product_name_en") or ""
+
+        if user_hs and user_hs != "0000.00":
+            data["hs_code"] = user_hs
         else:
-            data["hs_code"] = raw_hs
+            ai_hs = ai_context.get("ai_hs_code_suggestion", "")
+            data["hs_code"] = ai_hs if ai_hs and "0000.00" not in ai_hs else None
 
         data["ai_photo_analyses"] = ai_context.get("ai_photo_analyses", [])
-        data["ai_action_log"] = ai_context.get("ai_action_log", {})
+        data["ai_action_log"]     = ai_context.get("ai_action_log", {})
     else:
-        # Fallback to manual product fields
         data["commercial_description_en"] = getattr(product, "description_en", None)
-        data["buyer_benefits_en"] = getattr(product, "buyer_benefits_en", None) or []
-        data["export_arguments_en"] = getattr(product, "export_arguments_en", None) or []
-        data["esg_statement_en"] = getattr(product, "esg_statement_en", None)
-        data["product_name_en"] = getattr(product, "product_name_en", None)
-        data["hs_code"] = getattr(product, "hs_code", None)
+        data["buyer_benefits_en"]         = getattr(product, "buyer_benefits_en", None) or []
+        data["export_arguments_en"]       = getattr(product, "export_arguments_en", None) or []
+        data["esg_statement_en"]          = getattr(product, "esg_statement_en", None)
+        data["product_name_en"]           = getattr(product, "product_name_en", None)
+        data["hs_code"]                   = getattr(product, "hs_code", None)
         if data["hs_code"] == "0000.00":
             data["hs_code"] = None
         data["ai_photo_analyses"] = []
-        data["ai_action_log"] = {}
+        data["ai_action_log"]     = {}
 
     # ── Photo Handling (Part 2 Prep) ─────────────────────────────────────
     photo_paths = data.get("photo_paths", [])

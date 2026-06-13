@@ -44,6 +44,7 @@ class Product(Base):
     tolerances = Column(String(255), nullable=True)
     applicable_norms = Column(Text, nullable=True)
     shelf_life = Column(String(100), nullable=True)
+    expiry_date = Column(String(100), nullable=True)
     storage_conditions = Column(Text, nullable=True)
 
     # ── SECTION 4 — Quality & compliance ──────────────────────────────────
@@ -204,6 +205,7 @@ class Product(Base):
     commercial_contact_email_enc = Column(LargeBinary, nullable=True)
     commercial_contact_phone_enc = Column(LargeBinary, nullable=True)
     quality_contact_email_enc = Column(LargeBinary, nullable=True)
+    quality_contact_phone_enc = Column(LargeBinary, nullable=True)
 
     @property
     def commercial_contact_email(self) -> str | None:
@@ -246,6 +248,20 @@ class Product(Base):
             self.quality_contact_email_enc = value.encode() if value else None
         else:
             self.quality_contact_email_enc = encrypt(value, settings.FERNET_KEY)
+
+    @property
+    def quality_contact_phone(self) -> str | None:
+        settings = get_settings()
+        if not settings.FERNET_KEY: return self.quality_contact_phone_enc.decode() if self.quality_contact_phone_enc else None
+        return decrypt(self.quality_contact_phone_enc, settings.FERNET_KEY)
+
+    @quality_contact_phone.setter
+    def quality_contact_phone(self, value: str | None):
+        settings = get_settings()
+        if not settings.FERNET_KEY:
+            self.quality_contact_phone_enc = value.encode() if value else None
+        else:
+            self.quality_contact_phone_enc = encrypt(value, settings.FERNET_KEY)
 
     # ── Product photos ────────────────────────────────────────────────────
     photo_paths = Column(JSON, nullable=True)  # list of file paths, max 5

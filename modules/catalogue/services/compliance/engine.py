@@ -21,10 +21,24 @@ with open(_RULES_PATH, "r", encoding="utf-8") as f:
     RULES = json.load(f)
 
 
+# Fields that are AI-generated narrative — scanning them for allegation keywords
+# produces false positives since the AI may mention cert names based on data the
+# user actually provided. Only user-supplied structured fields are scanned.
+_AI_GENERATED_FIELDS = {
+    "description_fr", "description_en",
+    "buyer_benefits_fr", "buyer_benefits_en",
+    "export_arguments_fr", "export_arguments_en",
+    "esg_statement_fr", "esg_statement_en",
+}
+
+
 def _get_all_text_fields(product_data: dict) -> list[str]:
-    """Extract all string-type values from product_data for text scanning."""
+    """Extract all string-type values from user-supplied product_data for text scanning.
+    AI-generated narrative fields are excluded to avoid false allegation positives."""
     texts = []
     for key, value in product_data.items():
+        if key in _AI_GENERATED_FIELDS:
+            continue
         if isinstance(value, str) and value.strip():
             texts.append(value)
         elif isinstance(value, list):
@@ -51,27 +65,31 @@ def _scan_forbidden_terms(texts: list[str]) -> list[str]:
 def _scan_controlled_allegations(
     texts: list[str],
     verified_cert_names: set[str],
+    declared_cert_names: set[str] | None = None,
 ) -> list[str]:
     """
     Check text fields for controlled allegations.
-    If an allegation is found without a matching verified cert → blocking issue.
+    If an allegation is found without a matching verified OR declared cert → blocking issue.
+    Declared certs are those the user explicitly listed in their certifications field,
+    even if no PDF document has been uploaded yet.
     """
     controlled = RULES.get("controlled_allegations", {})
     issues = []
     combined_text = " ".join(texts).lower()
+    all_accepted_names = (verified_cert_names or set()) | (declared_cert_names or set())
 
     for allegation, config in controlled.items():
         allegation_lower = allegation.lower()
         # Check if the allegation appears in any text field
         if allegation_lower in combined_text:
             if config.get("requires_verified_cert", False):
-                # Check if any accepted cert name is in the verified set
+                # Check if any accepted cert name is in the verified OR declared set
                 accepted = config.get("accepted_cert_names", [])
-                has_verified = any(
-                    name.lower() in {v.lower() for v in verified_cert_names}
+                has_cert = any(
+                    name.lower() in {v.lower() for v in all_accepted_names}
                     for name in accepted
                 )
-                if not has_verified:
+                if not has_cert:
                     issue = (
                         f"Controlled allegation '{allegation}' found in text "
                         f"without a verified certification. "
@@ -290,7 +308,14 @@ async def run_compliance_check(
         )
 
     # ── Step 3: Scan for controlled allegations ───────────────────────────
-    allegation_issues = _scan_controlled_allegations(texts, verified_cert_names)
+    # Build a set of cert names the user has explicitly declared (even without a PDF).
+    declared_cert_names: set[str] = set()
+    for cert in certifications:
+        name = cert.get("name", "")
+        if name:
+            declared_cert_names.add(name)
+
+    allegation_issues = _scan_controlled_allegations(texts, verified_cert_names, declared_cert_names)
     blocking_issues.extend(allegation_issues)
 
     # ── Step 4: Check mandatory fields per market ─────────────────────────

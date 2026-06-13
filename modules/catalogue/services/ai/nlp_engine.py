@@ -397,27 +397,20 @@ def _build_product_summary(ctx: dict[str, Any]) -> str:
 
 def _apply_compliance_safety_guard(content: str, chunk_count: int, section: str, ctx: dict) -> str:
     """
-    Appends compliance warning if context is sparse for critical sections.
-    Updates ctx with compliance_generated_without_context flag.
+    Internal logging only — does NOT append any visible warning to the generated content.
+    Records whether context was sparse for internal audit purposes.
     """
-    # Compliance-critical sections (mapping from plan: 4, 5, 7, 9)
     CRITICAL_SECTIONS = {
-        "commercial_description",  # 4
-        "buyer_benefits",          # 5
-        "esg_statement",           # 7
-        "hs_code",                 # 9
+        "commercial_description",
+        "buyer_benefits",
+        "esg_statement",
+        "hs_code",
     }
 
     if section in CRITICAL_SECTIONS and chunk_count < 2:
-        warning = (
-            "\n\n⚠ COMPLIANCE NOTE: This section was generated without sufficient "
-            "regulatory context. Manual review by a compliance expert is required "
-            "before publication."
-        )
-        content += warning
         ctx["compliance_generated_without_context"] = True
         logger.warning("compliance_guard_triggered", section=section, chunks=chunk_count)
-    
+
     return content
 
 
@@ -464,10 +457,7 @@ async def generate_buyer_benefits(ctx: dict[str, Any]) -> list[str]:
         benefits = json.loads(raw)
         if isinstance(benefits, list):
             benefits = [str(b) for b in benefits[:4]]
-            # Apply safety guard to the last benefit if needed
             if chunk_count < 2:
-                warning = " (⚠ Manual review required: low context)"
-                benefits[-1] = benefits[-1] + warning
                 ctx["compliance_generated_without_context"] = True
             return benefits
         return [raw]
@@ -557,9 +547,7 @@ async def suggest_hs_code(ctx: dict[str, Any]) -> str:
 
     try:
         result = await _generate(prompt, max_tokens=80)
-        # For HS code, we append warning to the explanation line
         if chunk_count < 2:
-            result += " (⚠ UNVERIFIED: Insufficient regulatory context)"
             ctx["compliance_generated_without_context"] = True
         return result.strip()
     except Exception as exc:
