@@ -49,3 +49,9 @@ htmlcov/
 
 # Scratch / debug files (never commit these)
 scratch/
+
+# Node
+node_modules/
+
+# Unrelated sub-projects
+water-delivery-app/
